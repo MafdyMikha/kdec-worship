@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { LangProvider } from './lib/i18n.jsx'
 import './index.css'
 import './worship-theme.css'
@@ -13,8 +14,10 @@ observePhoneViewport(window)
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <LangProvider>
-      <PwaProvider><App /></PwaProvider>
-    </LangProvider>
+    <ErrorBoundary>
+      <LangProvider>
+        <PwaProvider><App /></PwaProvider>
+      </LangProvider>
+    </ErrorBoundary>
   </React.StrictMode>,
 )
