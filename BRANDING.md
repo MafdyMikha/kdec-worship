@@ -4,11 +4,12 @@
 
 All brand surfaces use the official Kasr El Dobara Evangelical Church logo in the repository, `src/assets/kdec-logo.jpg`. It is 900×900 px with SHA-256 `117deb4dc21bf997b13c254f65044e99c595caae7f7266c0ea430ad7fb53d097`.
 
-The artwork is never redrawn, traced, recoloured, filtered or given a transparent background. `scripts/generate-official-brand-assets.py` (Pillow) does three things:
+The mark's geometry is never redrawn, traced, distorted or restyled. `scripts/generate-official-brand-assets.py` (Pillow) works from the original pixels:
 
-- It finds the mark's bounding box on the source's white field.
-- It crops it to a 501×751 portrait at the original aspect ratio.
-- It resamples that crop onto white plates.
+- **Transparent marks.** The ink is extracted as an alpha channel from the original pixels (the mark is a single colour on white). It is then filled with the official blue `rgb(7,95,143)` for light surfaces, or with white for the navy surfaces. Re-applying the one official colour also removes the JPEG's soft, noisy edges.
+- **Tower.** The part of the mark above the Arabic wordmark, cropped where the original has an empty row. It is used where the wordmark would be too small to read: the collapsed sidebar, the mobile header, the lockups and the favicon.
+- **Plate files.** The original pixels on their own white ground, for print, QR cards, PDFs and the offline page.
+- **App icons.** The white mark on a softly lit Dobara-blue tile.
 
 Re-run it after replacing the source with a higher-resolution official file:
 
@@ -18,12 +19,15 @@ python3 scripts/generate-official-brand-assets.py
 
 | Output | Use |
 |---|---|
-| `public/brand/kdec-official-mark-{160,320,640}.{png,webp}` | In-app mark (`BrandLogo`), loader, sign-in, sidebar, offline page, QR card, PDF |
-| `public/icons/kdec-official-v6-{192,512,apple-180,favicon}.png` | Manifest, Apple touch and favicon |
-| `public/icons/kdec-official-v6-maskable-512.png` | Maskable icon; the mark stays inside the 80% safe zone |
+| `public/brand/kdec-mark-{blue,white}-{240,480,960}.webp` | Full mark: sign-in, password recovery, loaders, QR modal |
+| `public/brand/kdec-tower-{blue,white}-{96,192,384}.webp` | Tower: sidebar, mobile header, lockups |
+| `public/brand/kdec-official-mark-{160,320,640}.{png,webp}` | Original-on-white plate: QR card, PDF, offline page, service-worker cache |
+| `public/icons/kdec-official-v7-{192,512,apple-180}.png` | Manifest and Apple touch icons (white mark on Dobara blue) |
+| `public/icons/kdec-official-v7-maskable-512.png` | Maskable icon; the mark stays inside the 80% safe zone |
+| `public/icons/kdec-official-v7-favicon.png` | Rounded favicon with the tower |
 | `public/favicon.png`, `favicon.svg`, `app-icon-*.png`, `apple-touch-icon.png` | Legacy URLs, regenerated from the same source |
 
-The mark always sits on a white plate, so its official blue and white artwork never changes with the theme. The text "KDEC Worship" is set beside or below the mark (`BrandLogo variant="lockup"`); it is not part of the logo.
+`BrandLogo` picks the colour from the surface. With `surface="auto"` it shows blue in the light theme and white in the dark theme; with `surface="dark"` it always shows white, for navy panels. The text "KDEC Worship" is set beside the tower (`variant="lockup"`); it is not part of the logo.
 
 > **Provenance flag:** `kdec.net` was not reachable from the build environment, so this file could not be checked against the church's published logo. Confirm it is the current official artwork before production approval. The generator script reproduces every output from a replacement file.
 

@@ -129,7 +129,7 @@ export default function Login({ inviteCode }) {
           {/* Header */}
           <div className="worship-login-heading px-4 sm:px-8 py-7 text-center">
             <span className="k-login-light" aria-hidden="true"/>
-            <BrandLogo className="worship-auth-logo" eager sizes="(min-width: 900px) 112px, 80px" label="Kasr El Dobara Evangelical Church" />
+            <BrandLogo className="worship-auth-logo" surface="dark" eager sizes="(min-width: 900px) 104px, 76px" label="Kasr El Dobara Evangelical Church" />
             <h1 className="k-login-title">KDEC <span>Worship</span></h1>
             <p className="worship-brand-mantra">{isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}</p>
             <p className="k-login-church">{isAr ? 'الكنيسة الإنجيلية بقصر الدوبارة' : 'Kasr El Dobara Evangelical Church'}</p>
