@@ -57,20 +57,23 @@ test('manifest preserves the installed identity, calendar start and standalone d
   assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable'))
 })
 
-// Official mark: Dobara blue (≈ rgb(7,95,143)) on the logo's own white ground.
-const isOfficialBlue = (r, g, b) => r < 90 && g > 60 && g < 140 && b > 110 && b - r > 70
+// App icons: the official mark in white on a Dobara-blue tile (≈ rgb(7,95,143)).
+const isOfficialBlue = (r, g, b) => r < 40 && g > 60 && g < 130 && b > 95 && b - r > 70
+const isWhiteMark = (r, g, b) => r > 180 && g > 180 && b > 180
 
-test('every manifest icon and the Apple touch icon is the official mark on an opaque white ground', () => {
+test('every manifest icon and the Apple touch icon is the white official mark on an opaque blue tile', () => {
   const icons = [...manifest.icons, { src: APP_ICONS.apple180, sizes: '180x180' }]
   for (const icon of icons) {
     const asset = png(new URL(icon.src, 'https://kdec.test').pathname.slice(1))
     assert.equal(`${asset.width}x${asset.height}`, icon.sizes)
-    assert.deepEqual([...asset.pixels.subarray(0, 3)], [255, 255, 255])
-    let bluePixels = 0
+    assert.ok(isOfficialBlue(...asset.pixels.subarray(0, 3)), `${icon.src} corner must be the blue tile`)
+    let bluePixels = 0, whitePixels = 0
     for (let i = 0; i < asset.pixels.length; i += asset.channels) {
       if (isOfficialBlue(asset.pixels[i], asset.pixels[i + 1], asset.pixels[i + 2])) bluePixels++
+      if (isWhiteMark(asset.pixels[i], asset.pixels[i + 1], asset.pixels[i + 2])) whitePixels++
     }
-    assert.ok(bluePixels > asset.width * asset.height * .04, `${icon.src} must show the official blue mark`)
+    assert.ok(bluePixels > asset.width * asset.height * .5, `${icon.src} must sit on the blue tile`)
+    assert.ok(whitePixels > asset.width * asset.height * .04, `${icon.src} must show the white mark`)
     if (asset.channels === 4) {
       for (let i = 3; i < asset.pixels.length; i += 4) assert.equal(asset.pixels[i], 255)
     }
@@ -86,7 +89,7 @@ test('all maskable artwork fits inside the central 80 percent safe circle', () =
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * channels
-      if (pixels[i] > 235 && pixels[i + 1] > 235 && pixels[i + 2] > 235) continue
+      if (!(pixels[i] > 160 && pixels[i + 1] > 160 && pixels[i + 2] > 160)) continue
       artworkPixels++
       assert.ok(Math.hypot(x + .5 - width / 2, y + .5 - height / 2) <= width * .4, `artwork clipped at ${x},${y}`)
     }
@@ -99,7 +102,7 @@ test('installation previews and metadata reference fresh, versioned official ico
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   assert.ok(html.includes(`href="${APP_ICONS.favicon}"`))
   // Keep the manifest's discovery URL stable for previously installed apps.
-  assert.ok(html.includes('href="/manifest.webmanifest?v=pwa5"'))
+  assert.ok(html.includes('href="/manifest.webmanifest?v=pwa6"'))
   for (const icon of [...manifest.icons, { src: APP_ICONS.apple180 }]) {
     assert.ok(icon.src.startsWith('/icons/kdec-official-') && !icon.src.includes('?'))
     const { width, height, channels, pixels } = png(icon.src.slice(1))
@@ -109,7 +112,7 @@ test('installation previews and metadata reference fresh, versioned official ico
       let visible = false
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * channels
-        if (isOfficialBlue(pixels[i], pixels[i + 1], pixels[i + 2])) { visible = true; break }
+        if (isWhiteMark(pixels[i], pixels[i + 1], pixels[i + 2])) { visible = true; break }
       }
       if (visible && !inBand) bands++
       inBand = visible

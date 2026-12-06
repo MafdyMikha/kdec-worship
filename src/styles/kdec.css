@@ -1,18 +1,19 @@
 /* KDEC Worship identity layer. Loaded last; builds on the tokens in index.css. */
 
 /* ── Official mark ───────────────────────────────────────────────────
-   Always on its own white ground: the logo's colours and proportions are
-   never altered for dark surfaces. --brand-mark-h sets the plate height. */
+   Transparent artwork in the official blue on light surfaces and white on
+   dark ones, sitting directly on the surface. --brand-mark-h sets its height. */
 .kdec-mark {
   --brand-mark-h: 5rem;
   display: inline-grid; place-items: center; flex-shrink: 0;
-  block-size: var(--brand-mark-h); aspect-ratio: 501 / 751;
-  box-sizing: content-box; padding: calc(var(--brand-mark-h) * .1) calc(var(--brand-mark-h) * .14);
-  border-radius: calc(var(--brand-mark-h) * .2);
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(10,34,51,.08), 0 6px 18px -8px rgba(7,52,82,.35);
+  block-size: var(--brand-mark-h); aspect-ratio: var(--brand-ratio, 1716 / 2716);
 }
-.kdec-mark img { display: block; block-size: 100%; inline-size: auto; user-select: none; }
+.kdec-mark img { display: block; block-size: 100%; inline-size: auto; user-select: none; -webkit-user-drag: none; }
+.kdec-ink-white { display: none !important; }
+.dark .kdec-mark[data-surface=auto] .kdec-ink-blue { display: none !important; }
+.dark .kdec-mark[data-surface=auto] .kdec-ink-white,
+.kdec-mark[data-surface=dark] .kdec-ink-white { display: block !important; }
+@media (forced-colors: active) { .kdec-mark img { forced-color-adjust: none; } }
 .kdec-mark.is-compact { --brand-mark-h: 2.4rem; }
 .kdec-lockup { --brand-mark-h: 3.25rem; display: inline-flex; align-items: center; gap: .85rem; color: var(--text-p); }
 .kdec-lockup .kdec-mark { --brand-mark-h: inherit; block-size: var(--brand-mark-h); }
@@ -20,7 +21,7 @@
 .kdec-lockup-word strong { font-family: var(--font-display); font-size: calc(var(--brand-mark-h) * .44); font-weight: 700; letter-spacing: .06em; }
 .kdec-lockup-word span { margin-block-start: .3em; font-size: calc(var(--brand-mark-h) * .24); font-weight: 500; letter-spacing: .12em; opacity: .8; }
 .kdec-mark-qr { --brand-mark-h: 5rem; }
-.kdec-mark.worship-mobile-tower { display: none; --brand-mark-h: 2.1rem; }
+.kdec-mark.worship-mobile-tower { display: none; --brand-mark-h: 2.6rem; }
 @media (max-width: 767px) { .kdec-mark.worship-mobile-tower { display: inline-grid; } .worship-dashboard .kdec-mark.worship-mobile-tower { display: none; } }
 
 /* ── Signature loader (after the static boot splash) ─────────────── */
@@ -74,7 +75,7 @@
   }
   .worship-sidebar.w-16 { inline-size: 4.5rem; }
   .worship-sidebar.w-16 > .worship-sidebar-brand { padding-block: 1rem .75rem; }
-  .worship-sidebar .kdec-mark { --brand-mark-h: 2.3rem; box-shadow: 0 0 0 1px rgba(255,255,255,.2); }
+  .worship-sidebar .kdec-mark { --brand-mark-h: 2.6rem; }
   .worship-sidebar .kdec-lockup { --brand-mark-h: 3rem; color: #eef3f6; }
   .worship-sidebar.w-60 .worship-sidebar-brand { align-items: flex-start; padding: 1.4rem 1.25rem 1rem; }
   .worship-sidebar.w-60 .worship-brand-caption { text-align: start; text-transform: none; letter-spacing: 0; font-size: .75rem; color: #b6c6d1; max-inline-size: none; }
@@ -191,7 +192,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--k-blue); }
 .k-login-light { position: absolute; inset: -30% 20% auto; block-size: 70%; z-index: -1; background: radial-gradient(closest-side, rgba(255,232,190,.18), transparent); }
 [data-motion=full] .k-login-light { animation: k-login-breathe 7s ease-in-out infinite alternate; }
 @keyframes k-login-breathe { from { opacity: .55; transform: scale(.94); } to { opacity: 1; transform: scale(1.05); } }
-.worship-login .kdec-mark.worship-auth-logo { --brand-mark-h: 5.25rem; box-shadow: 0 0 0 1px rgba(255,255,255,.25), 0 18px 40px -14px rgba(0,0,0,.6); }
+.worship-login .kdec-mark.worship-auth-logo { --brand-mark-h: 7.5rem; filter: drop-shadow(0 14px 30px rgba(0,0,0,.35)); }
 .worship-login .worship-login-heading .k-login-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 2.1rem; line-height: 1.05; letter-spacing: -.01em; color: #fff; }
 .k-login-title span { font-style: italic; font-weight: 500; color: #f0c27a; }
 .worship-login .worship-login-heading .worship-brand-mantra { color: #dce7ee; font-size: 1.05rem; margin: .65rem auto .2rem; }
@@ -215,7 +216,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--k-blue); }
   .worship-login-frame { max-inline-size: 58rem; }
   .worship-login .worship-login-card { display: grid; grid-template-columns: 1fr 1.05fr; min-block-size: 36rem; }
   .worship-login .worship-login-heading { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 3rem 2.5rem 5rem; }
-  .worship-login .kdec-mark.worship-auth-logo { --brand-mark-h: 7rem; }
+  .worship-login .kdec-mark.worship-auth-logo { --brand-mark-h: 10rem; }
   .k-login-title { font-size: 2.9rem; }
   .k-login-bars { block-size: 4.2rem; gap: 9px; }
   .k-login-bars i { inline-size: 7px; }

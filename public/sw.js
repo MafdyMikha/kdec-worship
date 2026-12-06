@@ -54,7 +54,7 @@ self.addEventListener('push',event=>{
     // Fixed title and bounded generic body. No external icons, actions or URLs.
     await self.registration.showNotification('KDEC Worship',{
       body:typeof payload.body==='string'?payload.body.slice(0,240):(payload.lang==='ar'?'افتح KDEC Worship للاطلاع على التحديث.':'Open KDEC Worship for an update.'),
-      icon:'/icons/kdec-official-v6-192.png',badge:'/icons/kdec-official-v6-192.png',
+      icon:'/icons/kdec-official-v7-192.png',badge:'/icons/kdec-official-v7-192.png',
       lang:payload.lang==='ar'?'ar':'en',dir:payload.lang==='ar'?'rtl':'ltr',
       tag:typeof payload.tag==='string'?payload.tag.slice(0,100):'kdec-update',
       data:{url:pushPath(payload.url),binding:payload.binding},

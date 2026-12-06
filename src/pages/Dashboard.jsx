@@ -276,7 +276,7 @@ export default function Dashboard({ renderAssignmentActions }) {
     <section className="dh" aria-labelledby="dh-greeting">
       <div className="dh-light" ref={stageRef} aria-hidden="true"/>
       <div className="dh-top">
-        <BrandLogo variant="lockup" eager sizes="64px"/>
+        <BrandLogo variant="lockup" surface="dark" eager sizes="64px"/>
         <div className="dashboard-links">
           <Link to="/schedule"><CalendarDays size={16} aria-hidden="true"/>{t('schedule')}</Link>
           <Link to="/attendance"><ScanLine size={16} aria-hidden="true"/>{t('attendance')}</Link>

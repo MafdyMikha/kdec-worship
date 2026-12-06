@@ -104,7 +104,7 @@ export default function Sidebar({ compactByDefault = false }) {
       <span ref={markerRef} className="worship-nav-indicator" aria-hidden="true"/>
       {/* Theme-aware clean lockup; tower only in the compact sidebar. */}
       <div className={`worship-sidebar-brand ${collapsed ? 'is-collapsed' : ''}`}>
-        {collapsed ? <BrandLogo compact sizes="48px" eager/> : <BrandLogo variant="lockup" sizes="64px" eager/>}
+        {collapsed ? <BrandLogo compact surface="dark" sizes="40px" eager/> : <BrandLogo variant="lockup" surface="dark" sizes="48px" eager/>}
         {!collapsed && <p className="worship-brand-caption">
           {isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}
         </p>}

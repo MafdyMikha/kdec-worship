@@ -11,14 +11,15 @@ This extends the existing manifest and `/sw.js`; there is one PWA setup.
 | Scope | `/` |
 | Launch route | `/schedule` |
 | Display | `standalone` |
-| Launch background | White `#ffffff`, matching the official mark's plate; theme colour `#075f8f` |
+| Launch background | Dobara blue `#075f8f`, matching the icon tile; theme colour `#075f8f` |
 | Icons | 192×192 and 512×512 PNG; separate 512×512 maskable PNG; 180×180 Apple touch PNG |
-| Artwork | Official Kasr El Dobara mark, unaltered, on a white plate (`/brand/kdec-official-mark-*.png`) |
+| Artwork | Official Kasr El Dobara mark in white on a Dobara-blue tile |
 
 All icons are generated from the official logo, `src/assets/kdec-logo.jpg`, by
-`python3 scripts/generate-official-brand-assets.py`. The mark is cropped at its original
-aspect ratio and resampled onto an opaque white plate. It is never redrawn or recoloured.
-The maskable icon keeps the whole mark inside the 80% safe zone. See `BRANDING.md`.
+`python3 scripts/generate-official-brand-assets.py`. The mark's own pixels are extracted
+and shown in white on an opaque Dobara-blue tile; its geometry is never redrawn. The
+favicon uses the tower alone so it stays legible at tab size. The maskable icon keeps
+the whole mark inside the 80% safe zone. See `BRANDING.md`.
 
 The application does not show install buttons on the login page, page content,
 Settings, or user menu. Installation remains available through supported browsers'
@@ -44,10 +45,10 @@ Appearance & readability → Reduce transparency.
    headers from `vercel.json`. `/sw.js` must have root scope and must not be
    served with an immutable cache policy.
 5. On the deployed origin, check these URLs in a browser or with `curl -I`:
-   `/schedule`, `/manifest.webmanifest?v=pwa5`, `/sw.js`, `/offline.html`,
-   `/offline.css`, `/offline-retry.js`, `/icons/kdec-official-v6-192.png`,
-   `/icons/kdec-official-v6-512.png`, `/icons/kdec-official-v6-maskable-512.png`, and
-   `/icons/kdec-official-v6-apple-180.png`. Expect 200 responses and the actual file content;
+   `/schedule`, `/manifest.webmanifest?v=pwa6`, `/sw.js`, `/offline.html`,
+   `/offline.css`, `/offline-retry.js`, `/icons/kdec-official-v7-192.png`,
+   `/icons/kdec-official-v7-512.png`, `/icons/kdec-official-v7-maskable-512.png`, and
+   `/icons/kdec-official-v7-apple-180.png`. Expect 200 responses and the actual file content;
    an HTML response for a manifest, worker, stylesheet, script or icon is a hosting
    error. The worker and manifest need revalidation, while icons are PNG images.
 6. In Chrome DevTools → Application, inspect Manifest and Service Workers. Check
@@ -96,7 +97,7 @@ session revocation and browser storage eviction can require a new sign-in.
 ## Refresh an older installed icon
 
 Earlier install icons used redrawn artwork. The current icons use the official
-church mark and fresh `/icons/kdec-official-v6-*.png` filenames in the manifest, Apple touch metadata and installation preview. The
+church mark and fresh `/icons/kdec-official-v7-*.png` filenames in the manifest, Apple touch metadata and installation preview. The
 manifest URL, ID and launch route are unchanged. Legacy icon files are also
 regenerated for older links. A service-worker refresh does not itself replace an
 OS launcher icon; do not clear authentication storage to force an icon update.

@@ -180,9 +180,10 @@ An enabled rehearsal must start strictly before its service. Same-day rehearsals
 
 ### Theme-aware logo
 
-The official church mark is always shown unaltered on a white plate, so it reads the
-same in light and dark themes. The expanded sidebar and sign-in add the "KDEC Worship"
-wordmark beside it. Icons, favicons, offline, QR and PDF assets are generated from
+The official church mark is shown in the official blue on light surfaces and in white
+on dark ones, extracted from the original artwork without redrawing it. Small placements
+use the tower alone, and the sidebar and dashboard add the "KDEC Worship" wordmark
+beside it. Icons, favicons, offline, QR and PDF assets are generated from
 `src/assets/kdec-logo.jpg` by `scripts/generate-official-brand-assets.py`; see
 [BRANDING.md](BRANDING.md).
 

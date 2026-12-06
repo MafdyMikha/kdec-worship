@@ -2,12 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/icons/kdec-official-v6-favicon.png" />
+    <link rel="icon" type="image/png" href="/icons/kdec-official-v7-favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>KDEC Worship</title>
     <meta name="description" content="Worship team home for Kasr El Dobara Evangelical Church: services, rehearsals, setlists and the people serving together." />
-    <link rel="manifest" href="/manifest.webmanifest?v=pwa5" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/kdec-official-v6-apple-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest?v=pwa6" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/kdec-official-v7-apple-180.png" />
     <meta name="theme-color" content="#075f8f" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a2233" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17,15 +17,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
-    <link rel="preload" as="image" href="/brand/kdec-official-mark-160.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/brand/kdec-mark-blue-240.webp" type="image/webp" />
     <script src="/theme-init.js"></script>
     <style>
       /* First paint before the application bundle loads. React replaces #root's contents. */
       .kdec-boot{position:fixed;inset:0;display:grid;place-items:center;background:#f4f5f2;font-family:Figtree,system-ui,sans-serif;color:#13232f}
       html.dark .kdec-boot{background:#07141e;color:#eef3f6}
       .kdec-boot-stage{position:relative;display:grid;place-items:center;width:168px;height:168px}
-      .kdec-boot-plate{position:relative;z-index:1;display:grid;place-items:center;width:84px;height:104px;border-radius:22px;background:#fff;box-shadow:0 10px 40px rgba(7,95,143,.18)}
-      .kdec-boot-plate img{width:56px;height:auto}
+      .kdec-boot-mark{position:relative;z-index:1;display:grid;place-items:center}
+      .kdec-boot-mark img{width:60px;height:auto}.kdec-boot-mark .on-dark{display:none}html.dark .kdec-boot-mark .on-light{display:none}html.dark .kdec-boot-mark .on-dark{display:block}
       .kdec-boot-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(7,95,143,.35);opacity:0}
       html.dark .kdec-boot-ring{border-color:rgba(217,151,58,.45)}
       @media (prefers-reduced-motion:no-preference){
@@ -37,7 +37,7 @@
     </style>
   </head>
   <body>
-    <div id="root"><div class="kdec-boot" role="status" aria-label="KDEC Worship is loading"><div><div class="kdec-boot-stage" aria-hidden="true"><span class="kdec-boot-ring"></span><span class="kdec-boot-ring"></span><span class="kdec-boot-ring"></span><span class="kdec-boot-plate"><img src="/brand/kdec-official-mark-160.webp" width="56" height="84" alt=""></span></div><p>KDEC Worship</p></div></div></div>
+    <div id="root"><div class="kdec-boot" role="status" aria-label="KDEC Worship is loading"><div><div class="kdec-boot-stage" aria-hidden="true"><span class="kdec-boot-ring"></span><span class="kdec-boot-ring"></span><span class="kdec-boot-ring"></span><span class="kdec-boot-mark"><img class="on-light" src="/brand/kdec-mark-blue-240.webp" width="152" height="240" alt=""><img class="on-dark" src="/brand/kdec-mark-white-240.webp" width="152" height="240" alt="" loading="lazy"></span></div><p>KDEC Worship</p></div></div></div>
     <noscript>KDEC Worship needs JavaScript to load your team workspace.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
