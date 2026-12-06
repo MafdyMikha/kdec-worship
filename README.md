@@ -105,7 +105,7 @@ The UI uses camelCase objects while Supabase columns use snake_case. Normalize a
 
 ### Visual design
 
-The warm light theme uses ivory, sand, dusty rose, and espresso, with DM Sans / Outfit for English and Cairo for Arabic. Shared palette values live in `tailwind.config.js` and `src/index.css`; layout and component treatments live in `src/worship-theme.css`. Existing dark-mode preferences and RTL navigation remain supported.
+The interface uses the official Kasr El Dobara mark and a palette sampled from it: Dobara blue, deep nave and a warm candle accent. English uses Bodoni Moda and Figtree; Arabic uses Reem Kufi and IBM Plex Sans Arabic. Tokens live in `src/index.css` and `tailwind.config.js`, and brand components in `src/styles/kdec.css`. The motion system (`src/motion/`) supports Full, Reduced and Minimal levels and respects the device's reduced-motion setting. Role-driven musical identity icons and the illustrative team stage live in `src/components/identity/`. See [BRANDING.md](BRANDING.md). Light/dark themes, Arabic RTL and mobile navigation remain supported.
 
 Dashboard and member-home summaries use the current service and assignment data. Rehearsal reminders are derived from saved service practice details; they do not send notifications. Service planning keeps the existing editable setlist and team workflows, with a desktop team summary beside the setlist and stacked sections on mobile. The redesign does not change database permissions or add a backend dependency.
 
@@ -180,10 +180,11 @@ An enabled rehearsal must start strictly before its service. Same-day rehearsals
 
 ### Theme-aware logo
 
-The shared logo uses transparent SVG artwork: navy on light surfaces and ivory on
-dark surfaces. The sidebar/login show the full lockup; the small header uses the
-tower alone. Print/QR exports use the navy SVG, and phone icons use an opaque
-navy background. Source geometry is in `scripts/generate-brand-assets.mjs`.
+The official church mark is always shown unaltered on a white plate, so it reads the
+same in light and dark themes. The expanded sidebar and sign-in add the "KDEC Worship"
+wordmark beside it. Icons, favicons, offline, QR and PDF assets are generated from
+`src/assets/kdec-logo.jpg` by `scripts/generate-official-brand-assets.py`; see
+[BRANDING.md](BRANDING.md).
 
 ## Web Push notifications
 
