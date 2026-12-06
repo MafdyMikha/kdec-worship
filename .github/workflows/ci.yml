@@ -1,9 +1,9 @@
 name: CI
 
+# Every push to any branch (including ones published from GitHub Desktop).
 on:
   push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
