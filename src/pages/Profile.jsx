@@ -155,7 +155,6 @@ export default function Profile() {
 
       {/* Profile header: the person's musical identity, front and centre */}
       <section className="k-profile-hero" aria-labelledby="profile-hero-name">
-        <span className="k-profile-instrument" aria-hidden="true"><MusicalIcon identity={identity.primary.key} intensity="profile" size={112}/></span>
         <div className="k-profile-person">
           <div className="relative">
             <MemberAvatar person={{ ...currentUser, ...person }} identity={identity.primary.key} size="xl"/>

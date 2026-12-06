@@ -38,13 +38,6 @@
 .worship-modal [role=alert] { line-height: 1.65; }
 .worship-modal button[aria-label] { min-inline-size: 44px; min-block-size: 44px; }
 .worship-app main[data-page=settings] > .worship-content > div:last-child { max-inline-size: 52rem; }
-@media (min-width: 768px) {
-  .worship-sidebar.w-60 { align-self: center; max-block-size: calc(100% - 2rem); margin-inline: .85rem .25rem; border: 1px solid var(--k-nave-line); border-radius: 1.75rem; background: var(--k-nave); --border: var(--k-nave-line); --text-p: var(--k-ivory); --text-s: var(--k-mist); --brand-ink: var(--k-ivory); }
-  .worship-sidebar.w-60 a[aria-current=page] { background: var(--brand-sand); color: var(--k-nave); box-shadow: none; }
-  .worship-sidebar.w-60 a:hover:not([aria-current=page]) { background: var(--k-nave-3); color: var(--k-ivory); }
-  .worship-sidebar > button { position: relative; inset: auto; align-self: center; margin-block: .5rem .875rem; min-block-size: 36px; min-inline-size: 36px; border: 1px solid var(--k-nave-line-2); }
-  .worship-sidebar.w-16 > .worship-sidebar-brand { padding-block-start: 1.1rem; }
-}
 @media (max-width: 1100px) { .worship-song-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) {
   .worship-mobile-tower { display: block; inline-size: 1.8rem; block-size: auto; }

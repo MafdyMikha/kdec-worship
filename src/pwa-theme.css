@@ -4,13 +4,13 @@
   --pwa-glass:rgba(255,255,255,.9);
   --pwa-glass-edge:rgba(255,255,255,.9);
   --pwa-glass-shadow:0 8px 32px rgba(7,52,82,.1),inset 0 1px 0 rgba(255,255,255,.85);
-  --pwa-wallpaper:radial-gradient(ellipse at 5% 8%,rgba(124,192,230,.3),transparent 54%),radial-gradient(ellipse at 100% 90%,rgba(217,151,58,.24),transparent 58%),linear-gradient(150deg,#f8f7f3,#eef1ee 65%,var(--k-ivory));
+  --pwa-wallpaper:none;
 }
 .dark {
   --pwa-glass:rgba(12,29,42,.93);
   --pwa-glass-edge:rgba(124,192,230,.24);
   --pwa-glass-shadow:0 8px 32px rgba(0,0,0,.26),inset 0 1px 0 rgba(124,192,230,.12);
-  --pwa-wallpaper:radial-gradient(ellipse at 8% 0%,rgba(7,95,143,.5),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(217,151,58,.07),transparent 56%),linear-gradient(150deg,var(--k-nave),#12212b 70%,var(--k-nave));
+  --pwa-wallpaper:none;
 }
 html,body { overscroll-behavior-y:none; }
 .worship-app,.worship-login { background:var(--pwa-wallpaper);background-color:var(--bg-page); }
