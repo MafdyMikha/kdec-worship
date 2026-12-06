@@ -1,4 +1,5 @@
 import { loadReportAttendanceSessions } from '../lib/ministryData.js'
+import { createSecureToken, isValidAttendanceToken, isValidInviteCode, normalizeToken } from '../lib/tokens.js'
 import { useMinistry } from './useMinistry.js'
 import { disablePush } from '../lib/pushClient.js'
 import { formatClock } from '../lib/time.js'
@@ -37,10 +38,6 @@ export function buildInvitationMsg(inviteCode, inviterName) {
   return `🎵 *You're invited to KDEC Worship Platform!*\n\n${inviterName} has invited you to join.\n\n🔗 ${url}\n\nThis link expires in 7 days.\n\nGod bless! 🙏`
 }
 
-function createSecureToken(byteLength = 16) {
-  const bytes = crypto.getRandomValues(new Uint8Array(byteLength))
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase()
-}
 
 const DEMO_ROLE_CATEGORIES = [
   {id:'cat-leadership',name:'Leadership',slug:'leadership',displayOrder:10,active:true},
@@ -770,7 +767,8 @@ export function AppProvider({ children }) {
 
   const registerWithInvite = async (inviteCode, email, password, name) => {
     if (isDemoMode) return { error: 'Registration is disabled in demo mode. Use a demo account to log in.' }
-    if (!inviteCode) return { error: 'A valid invitation link is required.' }
+    if (!isValidInviteCode(inviteCode)) return { error: 'A valid invitation link is required.' }
+    inviteCode = normalizeToken(inviteCode)
 
     const normalizedEmail = email.trim().toLowerCase()
     const { data: isValid, error: validationError } = await supabase.rpc('validate_invitation', {
@@ -1612,6 +1610,8 @@ export function AppProvider({ children }) {
   const deleteAttendanceSession=closeAttendanceSession
   const resolveAttendanceSession=useCallback(async(qrCode)=>{
     if(!currentUser||currentUser.status!=='active')return {error:'Active membership is required'}
+    if(!isValidAttendanceToken(qrCode))return {error:'This attendance code has been revoked or is invalid.'}
+    qrCode=normalizeToken(qrCode)
     if(isDemoMode){
       const session=attendanceSessions.find(item=>Object.values(item.qrCodes||{}).some(code=>code.qr_code===qrCode))
       const code=Object.values(session?.qrCodes||{}).find(item=>item.qr_code===qrCode)
@@ -1626,6 +1626,8 @@ export function AppProvider({ children }) {
   },[attendanceSessions,services,isDemoMode,currentUser])
   const checkInAttendance=async qrCode=>{
     if(!currentUser||currentUser.status!=='active')return {error:'Active membership is required.'}
+    if(!isValidAttendanceToken(qrCode))return {error:'This attendance code has been revoked or is invalid.'}
+    qrCode=normalizeToken(qrCode)
     if(isDemoMode){
       const result=await resolveAttendanceSession(qrCode)
       if(result.error)return result
