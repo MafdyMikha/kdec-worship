@@ -90,6 +90,7 @@ MIGRATION_song_bulk_management.sql lyrics, Pro Chords, private chart storage, an
 MIGRATION_quarterly_scheduling.sql quarterly schedule publication, replacement approval, notifications and RLS
 MIGRATION_unified_calendar.sql canonical event fields, silent drafts and unified publication
 MIGRATION_calendar_cleanup.sql one-time backed-up archive of active non-Youth events
+MIGRATION_function_grants_lockdown.sql apply last: closes signed-out access to privileged functions
 MIGRATION_multi_role.sql    superseded legacy migration; do not combine
 scripts/check-browser-env.mjs blocks server secrets before bundling
 test/                       Node unit tests
