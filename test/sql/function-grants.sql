@@ -45,4 +45,21 @@ select pg_temp.check_true(pg_temp.sqlstate_of('select public.is_admin()')='42501
 select pg_temp.check_true(pg_temp.sqlstate_of('select public.validate_invitation(''nope'',''nobody@example.invalid'')')='ok','anon can still validate an invitation');
 reset role;
 select pg_temp.check_true((select content='Line one' from public.song_lyrics where song_id=current_setting('app.grants_song')::uuid),'lyrics unchanged after denied calls');
+-- Future functions must stay private until their creator explicitly grants access.
+-- Per-schema revokes alone cannot remove PostgreSQL's global PUBLIC default.
+create function public.grants_future_rpc() returns integer language sql security definer
+set search_path=public,pg_temp as $$select 42$$;
+select pg_temp.check_true(not has_function_privilege('anon','public.grants_future_rpc()','execute'),'new functions deny anon by default');
+select pg_temp.check_true(not has_function_privilege('authenticated','public.grants_future_rpc()','execute'),'new functions deny authenticated by default');
+set local role anon;
+select pg_temp.check_true(pg_temp.sqlstate_of('select public.grants_future_rpc()')='42501','anon cannot execute a new function');
+reset role;
+set local role authenticated;
+select pg_temp.check_true(pg_temp.sqlstate_of('select public.grants_future_rpc()')='42501','members cannot execute a new function without a grant');
+reset role;
+grant execute on function public.grants_future_rpc() to authenticated;
+set local role authenticated;
+select pg_temp.check_true(public.grants_future_rpc()=42,'explicit member RPC grants still work');
+reset role;
+select pg_temp.check_true(not has_function_privilege('anon','public.grants_future_rpc()','execute'),'explicit member grant does not grant anon access');
 rollback;

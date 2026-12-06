@@ -6226,8 +6226,13 @@ begin
   end loop;
 end $$;
 
--- 4. Stop future public-schema functions from being granted to clients by
---    default. New client RPCs need an explicit grant from now on.
+-- 4. Stop future functions from being granted to clients by default for the
+--    role running this migration. PostgreSQL's built-in PUBLIC EXECUTE grant is
+--    global: a per-schema REVOKE cannot subtract it. Remove global defaults,
+--    then remove any additional public-schema grants (including Supabase's).
+--    Run later function migrations as this same role; other creating roles need
+--    their own default-privilege lockdown. New client RPCs need explicit grants.
+alter default privileges revoke execute on functions from public, anon, authenticated;
 alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
 
 -- 5. Self-check: fail the whole migration if anything is still exposed.
