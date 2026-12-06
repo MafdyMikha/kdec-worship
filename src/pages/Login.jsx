@@ -123,24 +123,26 @@ export default function Login({ inviteCode }) {
 
   return (
     <div className="worship-login min-h-screen min-h-[100dvh] flex items-center justify-center p-4">
-      <div className="relative w-full max-w-md">
+      <div className="worship-login-frame relative w-full">
         <div className="worship-login-card rounded-3xl overflow-hidden">
 
           {/* Header */}
           <div className="worship-login-heading px-4 sm:px-8 py-7 text-center">
-            <BrandLogo className="worship-auth-logo" />
-            <h1 className="sr-only">KDEC Worship</h1>
+            <span className="k-login-light" aria-hidden="true"/>
+            <BrandLogo className="worship-auth-logo" eager sizes="(min-width: 900px) 112px, 80px" label="Kasr El Dobara Evangelical Church" />
+            <h1 className="k-login-title">KDEC <span>Worship</span></h1>
             <p className="worship-brand-mantra">{isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}</p>
-            <p className="text-indigo-200 text-sm mt-1">Kasr El Doubara Evangelical Church</p>
+            <p className="k-login-church">{isAr ? 'الكنيسة الإنجيلية بقصر الدوبارة' : 'Kasr El Dobara Evangelical Church'}</p>
             <div className="flex items-center justify-center gap-1 mt-3" role="group" aria-label={isAr ? 'لغة الواجهة' : 'Interface language'}>
               <button type="button" onClick={() => setLang('ar')} aria-pressed={lang === 'ar'} aria-label="العربية"
                 className={`min-h-9 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${lang==='ar' ? 'bg-white/30 text-white' : 'text-indigo-200 hover:text-white'}`}>AR</button>
               <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'} aria-label="English"
                 className={`min-h-9 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${lang==='en' ? 'bg-white/30 text-white' : 'text-indigo-200 hover:text-white'}`}>EN</button>
             </div>
+            <span className="k-login-bars" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--i': i }}/>)}</span>
           </div>
 
-          <div className="px-4 sm:px-8 py-6 space-y-5">
+          <div className="worship-login-body px-4 sm:px-8 py-6 space-y-5">
             <PwaStatus/>
 
             {/* Invite banner */}

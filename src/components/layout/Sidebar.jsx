@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Calendar, Music2, Users, MessageSquare, BarChart3, BookOpen, ChevronLeft, ChevronRight, Settings, UserPlus, QrCode,  Home, MessageCircle, ClipboardList, ShieldCog } from 'lucide-react'
+import { LayoutDashboard, Calendar, Music2, Users, MessageSquare, BarChart3, ChevronLeft, ChevronRight, Settings, UserPlus, QrCode,  Home, MessageCircle, ClipboardList, ClipboardCheck, ShieldCog } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../../store/useStore.jsx'
 import { useLang } from '../../lib/i18n.jsx'
@@ -28,7 +28,7 @@ export default function Sidebar({ compactByDefault = false }) {
     { to:homePath,         icon:<LayoutDashboard size={20}/>, key:'dashboard'    },
     { to:'/songs',         icon:<Music2 size={20}/>,          key:'songs'        },
     { to:'/people',        icon:<Users size={20}/>,           key:'people', permission:'users.view' },
-    { to:'/schedule',      icon:<BookOpen size={20}/>,        key:'schedule'     },
+    { to:'/schedule',      icon:<Calendar size={20}/>,        key:'schedule'     },
     { to:'/attendance',    icon:<QrCode size={20}/>,          key:'attendance'   },
     { to:'/requests',      icon:<ClipboardList size={20}/>,   key:'requests'     },
     { to:'/whatsapp',      icon:<WaIcon/>,                    key:'whatsappBulk', permission:'users.view' },
@@ -52,7 +52,7 @@ export default function Sidebar({ compactByDefault = false }) {
 
   const baseNav = isAdmin ? adminNav : isManager ? managerNav : memberNav
   const permissionNav = [
-    { to:'/evaluations', icon:<ClipboardList size={20}/>, key:'evaluations', permission:'evaluations.manage' },
+    { to:'/evaluations', icon:<ClipboardCheck size={20}/>, key:'evaluations', permission:'evaluations.manage' },
     { to:'/people', icon:<Users size={20}/>, key:'people', permission:'users.view' },
     { to:'/whatsapp', icon:<WaIcon/>, key:'whatsappBulk', permission:'users.view' },
     { to:'/reports', icon:<BarChart3 size={20}/>, key:'reports', permission:'reports.view', ownReports:true },
@@ -104,7 +104,7 @@ export default function Sidebar({ compactByDefault = false }) {
       <span ref={markerRef} className="worship-nav-indicator" aria-hidden="true"/>
       {/* Theme-aware clean lockup; tower only in the compact sidebar. */}
       <div className={`worship-sidebar-brand ${collapsed ? 'is-collapsed' : ''}`}>
-        <BrandLogo compact={collapsed} />
+        {collapsed ? <BrandLogo compact sizes="48px" eager/> : <BrandLogo variant="lockup" sizes="64px" eager/>}
         {!collapsed && <p className="worship-brand-caption">
           {isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}
         </p>}

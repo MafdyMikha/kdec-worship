@@ -57,17 +57,20 @@ test('manifest preserves the installed identity, calendar start and standalone d
   assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable'))
 })
 
-test('every manifest icon and the Apple touch icon has correct dimensions and an opaque navy background', () => {
+// Official mark: Dobara blue (≈ rgb(7,95,143)) on the logo's own white ground.
+const isOfficialBlue = (r, g, b) => r < 90 && g > 60 && g < 140 && b > 110 && b - r > 70
+
+test('every manifest icon and the Apple touch icon is the official mark on an opaque white ground', () => {
   const icons = [...manifest.icons, { src: APP_ICONS.apple180, sizes: '180x180' }]
   for (const icon of icons) {
     const asset = png(new URL(icon.src, 'https://kdec.test').pathname.slice(1))
     assert.equal(`${asset.width}x${asset.height}`, icon.sizes)
-    assert.deepEqual([...asset.pixels.subarray(0, 3)], [16, 25, 35])
-    let ivoryPixels = 0
+    assert.deepEqual([...asset.pixels.subarray(0, 3)], [255, 255, 255])
+    let bluePixels = 0
     for (let i = 0; i < asset.pixels.length; i += asset.channels) {
-      if (asset.pixels[i] >= 240 && asset.pixels[i + 1] >= 240 && asset.pixels[i + 2] >= 235) ivoryPixels++
+      if (isOfficialBlue(asset.pixels[i], asset.pixels[i + 1], asset.pixels[i + 2])) bluePixels++
     }
-    assert.ok(ivoryPixels > asset.width * asset.height * .02, 'ivory tower must remain visible against navy')
+    assert.ok(bluePixels > asset.width * asset.height * .04, `${icon.src} must show the official blue mark`)
     if (asset.channels === 4) {
       for (let i = 3; i < asset.pixels.length; i += 4) assert.equal(asset.pixels[i], 255)
     }
@@ -83,7 +86,7 @@ test('all maskable artwork fits inside the central 80 percent safe circle', () =
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * channels
-      if (pixels[i] === 16 && pixels[i + 1] === 25 && pixels[i + 2] === 35) continue
+      if (pixels[i] > 235 && pixels[i + 1] > 235 && pixels[i + 2] > 235) continue
       artworkPixels++
       assert.ok(Math.hypot(x + .5 - width / 2, y + .5 - height / 2) <= width * .4, `artwork clipped at ${x},${y}`)
     }
@@ -91,27 +94,26 @@ test('all maskable artwork fits inside the central 80 percent safe circle', () =
   assert.ok(artworkPixels > width * height * .015, 'the icon contains visible artwork')
 })
 
-
-test('installation previews and metadata reference fresh icon files with the full wordmark', () => {
+test('installation previews and metadata reference fresh, versioned official icon files', () => {
   assert.equal(manifest.icons.find(icon => icon.sizes === '192x192').src, APP_ICONS.app192)
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   assert.ok(html.includes(`href="${APP_ICONS.favicon}"`))
   // Keep the manifest's discovery URL stable for previously installed apps.
-  assert.ok(html.includes('href="/manifest.webmanifest?v=pwa4"'))
+  assert.ok(html.includes('href="/manifest.webmanifest?v=pwa5"'))
   for (const icon of [...manifest.icons, { src: APP_ICONS.apple180 }]) {
-    assert.ok(icon.src.startsWith('/icons/') && !icon.src.includes('?'))
+    assert.ok(icon.src.startsWith('/icons/kdec-official-') && !icon.src.includes('?'))
     const { width, height, channels, pixels } = png(icon.src.slice(1))
+    // The tower, the Arabic wordmark and the base rule form separated tiers.
     let bands = 0, inBand = false
     for (let y = 0; y < height; y++) {
       let visible = false
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * channels
-        if (pixels[i] > 140 && pixels[i + 1] > 140 && pixels[i + 2] > 140) { visible = true; break }
+        if (isOfficialBlue(pixels[i], pixels[i + 1], pixels[i + 2])) { visible = true; break }
       }
       if (visible && !inBand) bands++
       inBand = visible
     }
-    // The tower, KDEC and WORSHIP form three separated tiers; tower-only fails.
-    assert.ok(bands >= 3, `${icon.src} is missing the full wordmark`)
+    assert.ok(bands >= 3, `${icon.src} is missing part of the official mark`)
   }
 })

@@ -63,13 +63,14 @@ export default function Layout({ children }) {
 
         {/* Page content — extra bottom padding on mobile for bottom nav */}
         <main data-page={key} id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto">
-          <div className={`worship-content p-4 pb-24 md:pb-8 ${home ? 'md:p-5' : 'md:p-8 animate-fade-in'}`}>
+          <div className={`worship-content p-4 pb-24 md:pb-8 ${home ? 'md:p-5' : 'md:p-8'}`}>
             {!home && <Header>
               {introductions[pathname] ? <div className="worship-page-heading !mb-0 !p-0">
                 <div><h1>{title}</h1><p>{introductions[pathname]}</p></div>
               </div> : <h1 className="worship-header-page-title">{title}</h1>}
             </Header>}
-            {children}
+            {/* Keyed by route: each page arrives with the shared transition; chrome stays still. */}
+            <div className="k-page" key={pathname}>{children}</div>
           </div>
         </main>
       </div>

@@ -10,7 +10,10 @@ import { ar } from 'date-fns/locale'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { canManageWorship } from '../lib/permissions.js'
-import { Btn, Badge, Avatar, Modal, Select, Textarea, Card, StatusDot, ConfirmDialog } from '../components/ui'
+import { Btn, Badge, Modal, Select, Textarea, Card, StatusDot, ConfirmDialog } from '../components/ui'
+import { IdentityBadge, MemberAvatar } from '../components/identity/index.jsx'
+import TeamStage from '../components/identity/TeamStage.jsx'
+import { resolveIdentity } from '../lib/musicalIdentity.js'
 import WhatsAppNotify from '../components/WhatsAppNotify'
 import { rehearsalLocationUrl } from '../lib/rehearsal.js'
 import SetlistTab from '../components/SetlistTab'
@@ -108,10 +111,10 @@ export default function ServiceDetail() {
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-            <Badge color="blue" size="xs">{service.type}</Badge>
+            {service.type && <Badge color="blue" size="xs">{service.type}</Badge>}
             <Badge color={SVC_STATUS_COLOR[service.status]||'slate'} size="xs">{SVC_STATUS[service.status]||service.status}</Badge>
           </div>
-          <h2 className="font-display font-bold text-xl text-slate-800">{weeklyServiceTitle(service, isAr)}</h2>
+          <h2 className="k-service-title font-display font-bold text-xl text-slate-800">{weeklyServiceTitle(service, isAr)}</h2>
           <p className="text-sm text-slate-500">{format(parseISO(service.date),'EEEE, d MMMM yyyy',{locale:isAr?ar:undefined})} · <bdi>{formatClock(service.time)}</bdi></p>
         </div>
         <div className="flex gap-2 flex-shrink-0">
@@ -193,7 +196,7 @@ export default function ServiceDetail() {
             <div className="flex items-center justify-between gap-2 mb-4"><h3 className="font-display text-lg font-medium">{isAr?'المشاركون':'Team assignments'}</h3><Badge color="green">{confirmed}/{service.team.length}</Badge></div>
             {teamMembers.length===0 && <p className="text-sm text-slate-500">{isAr?'لم يتم تعيين أعضاء بعد.':'No team members assigned yet.'}</p>}
             {teamMembers.slice(0,5).map(tm=><div key={tm.personId} className="flex gap-3 items-center py-3 border-b border-slate-100 last:border-0">
-              <Avatar name={tm.person?.name} size="sm"/>
+              <MemberAvatar person={tm.person} worshipRoles={worshipRoles} identity={resolveIdentity(worshipRoles.find(entry => entry.name === tm.role) || tm.role)} size="sm"/>
               <div className="flex-1 min-w-0"><p className="text-sm font-medium truncate" dir="auto">{tm.person?.name || (isAr?'عضو غير متاح':'Unavailable member')}</p><p className="text-xs text-slate-500">{tm.role}</p></div>
               <Badge color={STATUS_COLOR[tm.status] || 'slate'} size="xs">{STATUS_LABEL[tm.status] || tm.status}</Badge>
             </div>)}
@@ -214,17 +217,19 @@ export default function ServiceDetail() {
             {canEditTeam&&<Btn size="sm" onClick={()=>setShowAddPerson(true)} icon={<Plus size={14}/>}>{isAr?'إضافة عضو':'Add Member'}</Btn>}
           </div>
 
+          <Card className="p-4 md:p-5"><TeamStage team={teamMembers} worshipRoles={worshipRoles} currentUserId={currentUser?.id} title={isAr?'من يخدم في هذه الخدمة':'Who is serving'}/></Card>
+
           {teamRoleNames.map(role=>(
             <div key={role}>
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1">{role}</div>
+              <div className="mb-2 px-1"><IdentityBadge identity={resolveIdentity(worshipRoles.find(entry => entry.name === role) || role)} roleName={role} size="sm" showLabel/></div>
               <div className="space-y-2">
                 {teamMembers.filter(t=>t.role===role).map(({person,personId,status})=>{
                   const isMe = personId===currentUser?.id
                   const subs = getSubs(role)
                   return (
-                    <Card key={personId} className="p-3.5">
+                    <Card key={personId} className="p-3.5 mi-host">
                       <div className="flex items-center gap-3">
-                        <Avatar name={person?.name||'?'} size="sm"/>
+                        <MemberAvatar person={person} identity={resolveIdentity(worshipRoles.find(entry => entry.name === role) || role)} size="sm" intensity="subtle"/>
                         <div className="flex-1 min-w-0">
                           <div className="font-medium text-slate-800 text-sm flex items-center gap-1.5">
                             {person?.name}
@@ -324,7 +329,7 @@ export default function ServiceDetail() {
                 </div>
               ):subModal.subs.map(p=>(
                 <div key={p.id} className="flex items-center gap-3 p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
-                  <Avatar name={p.name} size="sm"/>
+                  <MemberAvatar person={p} worshipRoles={worshipRoles} size="sm"/>
                   <div className="flex-1"><div className="text-sm font-medium text-slate-800">{p.name}</div><div className="text-xs text-slate-500">{((Array.isArray(p.roles) && p.roles.length>0) ? p.roles : (p.role?[p.role]:[])).join(', ')}</div></div>
                   <button onClick={async()=>{const result=canEdit
                     ? await addTeamMember(id,p.id,subModal.role)
