@@ -25,11 +25,7 @@ import { isBlankText, isValidEmail, normalizeEmail, normalizeRequiredText } from
 // ─────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────
-export function buildWhatsAppUrl(phone, message) {
-  const clean = phone.replace(/\s+/g,'').replace(/[^+\d]/g,'')
-  const num = clean.startsWith('+') ? clean.slice(1) : clean
-  return `https://wa.me/${num}?text=${encodeURIComponent(message)}`
-}
+export { buildWhatsAppUrl } from '../lib/phone.js'
 export function buildServiceNotificationMsg(service, person, role) {
   return `🎵 *KDEC Worship – Service Assignment*\n\nHi ${person.name}!\n\nYou've been assigned to serve:\n\n📅 *${service.title}*\n🗓 ${service.date} at ${formatClock(service.time)}\n🎸 Your role: *${role}*\n\nPlease confirm your attendance.\n\n— KDEC Worship Team`
 }
