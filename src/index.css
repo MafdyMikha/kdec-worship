@@ -3,74 +3,87 @@
 @tailwind utilities;
 
 /*
- * KDEC Worship design tokens.
- * Derived from the official Kasr El Dobara mark (Dobara blue ≈ #075f8f).
- * Light: daylight in the sanctuary — stone, ink and the church blue.
- * Dark: worship-stage lighting — a deep nave lit by blue wash and candle amber.
+ * KDEC Worship design tokens: a quiet, editorial system.
+ * One accent, the official Dobara blue from the church mark (#075f8f).
+ * Surfaces are flat and separated by rules, not shadows or gradients.
+ * One bilingual type family: IBM Plex Sans / IBM Plex Sans Arabic.
  */
 :root {
-  --k-blue:#075f8f;          /* official mark */
-  --k-blue-deep:#053f5f;
-  --k-blue-soft:#e3eff6;
-  --k-sky:#7cc0e6;           /* stage wash, accents on dark */
-  --k-nave:#0a2233;          /* deep blue for stage surfaces */
-  --k-nave-2:#0f2d42;
-  --k-nave-3:#163b55;
-  --k-nave-line:#24465f;
-  --k-nave-line-2:#34607d;
-  --k-candle:#d9973a;        /* amber stage light: highlights only */
-  --k-candle-hover:#e7ad55;
-  --k-candle-soft:#f7e8cf;
-  --k-ivory:#f4f5f2;
-  --k-ink:#13232f;
-  --k-mist:#c9d8e1;
+  --k-blue:#075f8f;          /* official mark: the only accent */
+  --k-blue-deep:#064f77;
+  --k-blue-soft:#e9f2f8;
+  --k-sky:#79b8de;
+  /* Legacy aliases kept so older rules resolve to the quiet palette. */
+  --k-nave:#1a2630;
+  --k-nave-2:#24323c;
+  --k-nave-3:#075f8f;
+  --k-nave-line:#e1e5e8;
+  --k-nave-line-2:#c9d1d6;
+  --k-candle:#075f8f;
+  --k-candle-hover:#064f77;
+  --k-candle-soft:#e9f2f8;
+  --k-ivory:#ffffff;
+  --k-ink:#1a2630;
+  --k-mist:#4f5d67;
+  --brand-sand:#075f8f;
 
-  --font-display:'Bodoni Moda','Bodoni 72',Didot,Georgia,serif;
-  --font-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --font-display-ar:'Reem Kufi','IBM Plex Sans Arabic',Tahoma,sans-serif;
-  --font-body-ar:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+  --font-display:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-body:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-display-ar:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,sans-serif;
+  --font-body-ar:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 
-  --radius-s:10px; --radius-m:16px; --radius-l:24px; --radius-xl:32px;
+  --radius-s:6px; --radius-m:8px; --radius-l:12px; --radius-xl:12px;
 
-  --bg-page:#f4f5f2;
+  --bg-page:#f5f6f7;
   --bg-card:#ffffff;
   --bg-elevated:#ffffff;
   --bg-sidebar:#ffffff;
   --bg-input:#ffffff;
-  --bg-muted:#eaeeec;
-  --border:#d9dfe0;
-  --border-h:#bcc8cd;
-  --text-p:#13232f;
-  --text-s:#4b5d69;
-  --text-m:#5c6d78;
+  --bg-muted:#f0f2f4;
+  --border:#e1e5e8;
+  --border-h:#c9d1d6;
+  --text-p:#1a2630;
+  --text-s:#4f5d67;
+  --text-m:#5f6d77;
   --accent:#075f8f;
-  --accent-soft:#e3eff6;
-  --shadow-c:0 1px 2px rgba(10,34,51,.05),0 4px 18px rgba(7,52,82,.04);
-  --shadow-h:0 2px 6px rgba(10,34,51,.06),0 14px 36px rgba(7,52,82,.08);
-  --shadow-mo:0 24px 70px rgba(7,52,82,.2);
+  --accent-soft:#e9f2f8;
+  --shadow-c:none;
+  --shadow-h:0 1px 2px rgba(26,38,48,.06);
+  --shadow-mo:0 16px 48px rgba(26,38,48,.16);
   color-scheme:light;
 }
 .dark {
-  --k-blue-soft:#10324a;
-  --k-candle:#e5a54a;
-  --k-candle-hover:#f0b965;
-  --k-candle-soft:rgba(229,165,74,.16);
-  --accent:#7cc0e6;
-  --accent-soft:#10324a;
-  --bg-page:    #07141e;
-  --bg-card:    #0c1d2a;
-  --bg-elevated:#112739;
-  --bg-sidebar: #061019;
-  --bg-input:   #0a1924;
-  --bg-muted:   #132a3b;
-  --border:     #1f3a4f;
-  --border-h:   #2f5068;
-  --text-p:     #eef3f6;
-  --text-s:     #b6c6d1;
-  --text-m:     #97acba;
-  --shadow-c:   0 1px 2px rgba(0,0,0,.45),0 6px 20px rgba(0,0,0,.25);
-  --shadow-h:   0 4px 16px rgba(0,0,0,.5),0 0 0 1px rgba(124,192,230,.08);
-  --shadow-mo:  0 24px 70px rgba(0,0,0,.7);
+  --k-blue:#79b8de;
+  --k-blue-deep:#9ccbe8;
+  --k-blue-soft:#16303f;
+  --k-nave:#e8edf0;
+  --k-nave-3:#79b8de;
+  --k-nave-line:#27323a;
+  --k-nave-line-2:#36434c;
+  --k-candle:#79b8de;
+  --k-candle-hover:#9ccbe8;
+  --k-candle-soft:#16303f;
+  --k-ivory:#161d22;
+  --k-ink:#e8edf0;
+  --k-mist:#a9b6bf;
+  --brand-sand:#79b8de;
+  --accent:#79b8de;
+  --accent-soft:#16303f;
+  --bg-page:    #101619;
+  --bg-card:    #161d22;
+  --bg-elevated:#1b242a;
+  --bg-sidebar: #121a1f;
+  --bg-input:   #12191d;
+  --bg-muted:   #1d262c;
+  --border:     #27323a;
+  --border-h:   #36434c;
+  --text-p:     #e8edf0;
+  --text-s:     #a9b6bf;
+  --text-m:     #93a1ab;
+  --shadow-c:   none;
+  --shadow-h:   0 1px 2px rgba(0,0,0,.4);
+  --shadow-mo:  0 16px 48px rgba(0,0,0,.6);
   color-scheme:dark;
 }
 

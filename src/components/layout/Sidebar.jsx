@@ -104,7 +104,7 @@ export default function Sidebar({ compactByDefault = false }) {
       <span ref={markerRef} className="worship-nav-indicator" aria-hidden="true"/>
       {/* Theme-aware clean lockup; tower only in the compact sidebar. */}
       <div className={`worship-sidebar-brand ${collapsed ? 'is-collapsed' : ''}`}>
-        {collapsed ? <BrandLogo compact surface="dark" sizes="40px" eager/> : <BrandLogo variant="lockup" surface="dark" sizes="48px" eager/>}
+        {collapsed ? <BrandLogo compact sizes="40px" eager/> : <BrandLogo variant="lockup" sizes="48px" eager/>}
         {!collapsed && <p className="worship-brand-caption">
           {isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}
         </p>}
@@ -166,7 +166,7 @@ export default function Sidebar({ compactByDefault = false }) {
       <button onClick={() => setCollapsed(!collapsed)}
         aria-expanded={!collapsed}
         aria-label={collapsed ? (isAr ? 'توسيع القائمة' : 'Expand sidebar') : (isAr ? 'طي القائمة' : 'Collapse sidebar')}
-        className={`absolute top-20 w-6 h-6 bg-slate-700 border border-slate-600 rounded-full flex items-center justify-center text-slate-300 hover:bg-slate-600 cursor-pointer shadow-lg z-10 transition-all ${isAr ? '-left-3' : '-right-3'}`}>
+        className={`worship-sidebar-toggle absolute top-20 w-6 h-6 flex items-center justify-center cursor-pointer z-10 ${isAr ? '-left-3' : '-right-3'}`}>
         {(collapsed ? isAr : !collapsed) ? <ChevronLeft size={12}/> : <ChevronRight size={12}/>}
       </button>
     </aside>

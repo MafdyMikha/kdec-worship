@@ -34,7 +34,6 @@ function Spinner({ inline = false }) {
   return (
     <div className={`k-loader ${inline ? 'k-loader-inline' : ''}`} role="status">
       <div className="k-loader-stage" aria-hidden="true">
-        <span className="k-loader-ring"/><span className="k-loader-ring"/><span className="k-loader-ring"/>
         <BrandLogo eager sizes="56px" label=""/>
       </div>
       <p>{isAr ? 'جاري تحميل مساحة الفريق…' : 'Loading your team workspace…'}</p>

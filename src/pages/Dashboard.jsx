@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom'
 import { format, isValid, parseISO } from 'date-fns'
 import { ar } from 'date-fns/locale'
 import { ArrowUpRight, Bell, CalendarDays, Check, ClipboardList, Clock3, ListMusic, RefreshCw, ScanLine, Users } from 'lucide-react'
-import BrandLogo from '../components/BrandLogo.jsx'
 import { MemberAvatar, MusicalIcon, IdentityBadge } from '../components/identity'
 import TeamStage from '../components/identity/TeamStage.jsx'
-import { identityForPerson, identityLabel, roleDisplayName } from '../lib/musicalIdentity.js'
+import { identityForPerson, identityLabel, resolveIdentity, roleDisplayName } from '../lib/musicalIdentity.js'
 import { buildParticipationInsights } from '../lib/participation.js'
-import { CountUp, Reveal, useMotion, useParallax } from '../motion'
+import { CountUp, Reveal, useMotion } from '../motion'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { buildDashboardSchedule, resolveDashboardEvent } from '../lib/dashboard.js'
@@ -31,17 +30,6 @@ function Panel({ title, icon, children, className = '', headingRef }) {
   </section>
 }
 
-
-// The stepped vertical bars of the church tower, reused as a living waveform.
-function HarmonicBars({ count = 29 }) {
-  const middle = (count - 1) / 2
-  return <div className="dh-bars" aria-hidden="true">
-    {Array.from({ length: count }, (_, index) => {
-      const distance = Math.abs(index - middle) / middle
-      return <span key={index} style={{ '--h': (1 - distance * .82).toFixed(3), '--i': index }}/>
-    })}
-  </div>
-}
 
 function JourneySection({ id, title, lead, children, className = '' }) {
   return <Reveal as="section" id={id} className={`journey-section ${className}`} aria-labelledby={`${id}-title`}>
@@ -227,8 +215,6 @@ export default function Dashboard({ renderAssignmentActions }) {
   }
 
   const { level } = useMotion()
-  const stageRef = useRef(null)
-  useParallax(stageRef, -0.08)
   const identity = identityForPerson(currentUser, worshipRoles)
   // The edited profile name wins when it is already in Latin script; otherwise use the English name if there is one.
   const displayName = (!isAr && !/[A-Za-z]/.test(currentUser.name || '') && currentUser.nameEn) || currentUser.name
@@ -274,9 +260,14 @@ export default function Dashboard({ renderAssignmentActions }) {
     </div>
 
     <section className="dh" aria-labelledby="dh-greeting">
-      <div className="dh-light" ref={stageRef} aria-hidden="true"/>
       <div className="dh-top">
-        <BrandLogo variant="lockup" surface="dark" eager sizes="64px"/>
+        <div className="dh-person">
+          <MemberAvatar person={currentUser} identity={identity.primary.key} size="lg" intensity="subtle"/>
+          <div className="dh-words">
+            <h1 id="dh-greeting" className="dh-greeting">{copy('Welcome back,', 'أهلاً بعودتك،')} <bdi>{firstName}</bdi></h1>
+            <p className="dh-role"><bdi>{identityLabel(identity.primary.key, isAr)}</bdi>{identity.secondary.length > 0 && <span className="dh-also">{copy('Also', 'وأيضًا')} {identity.secondary.map(entry => <bdi key={entry.roleName}>{roleDisplayName(entry.roleName, isAr)}</bdi>).reduce((all, item, index) => index ? [...all, isAr ? '، ' : ', ', item] : [item], [])}</span>}</p>
+          </div>
+        </div>
         <div className="dashboard-links">
           <Link to="/schedule"><CalendarDays size={16} aria-hidden="true"/>{t('schedule')}</Link>
           <Link to="/attendance"><ScanLine size={16} aria-hidden="true"/>{t('attendance')}</Link>
@@ -284,42 +275,38 @@ export default function Dashboard({ renderAssignmentActions }) {
         </div>
       </div>
 
-      <div className="dh-main">
-        <div className="dh-person">
-          <MemberAvatar person={currentUser} identity={identity.primary.key} size="xl" intensity="subtle"/>
-          <div className="dh-words">
-            <h1 id="dh-greeting" className="dh-greeting">{copy('Welcome back,', 'أهلاً بعودتك،')} <bdi>{firstName}</bdi>.</h1>
-            <p className="dh-role"><bdi>{identityLabel(identity.primary.key, isAr)}</bdi> <span aria-hidden="true">·</span> {copy('Worship Team', 'فريق التسبيح')}</p>
-            {identity.secondary.length > 0 && <p className="dh-also">{copy('Also serving as', 'يخدم أيضًا كـ')} {identity.secondary.map(entry => <bdi key={entry.roleName}>{roleDisplayName(entry.roleName, isAr)}</bdi>).reduce((all, item, index) => index ? [...all, isAr ? '، ' : ', ', item] : [item], [])}</p>}
+      <div className="dh-sheet" data-state={heroRole?.status || 'none'}>
+        <p className="dh-card-label">{heroNext?.isRehearsal ? copy('Your next rehearsal', 'بروفتك القادمة') : copy('Your next service', 'خدمتك القادمة')}</p>
+        {heroNext ? <div className="dh-next">
+          <time className="dh-date" dateTime={heroNext.date}>
+            <span>{dateLabel(heroNext.date, 'EEE')}</span>
+            <strong>{dateLabel(heroNext.date, 'd')}</strong>
+            <span>{dateLabel(heroNext.date, 'MMM')}</span>
+          </time>
+          <div className="dh-next-body">
+            <p className="dh-next-title"><bdi>{heroNext.title}</bdi></p>
+            <p className="dh-next-meta">
+              <span><Clock3 size={15} aria-hidden="true"/><bdi>{formatClock(heroNext.time, isAr)}</bdi></span>
+              {heroRole && <span><MusicalIcon identity={resolveIdentity(worshipRoles.find(role => role.name === heroRole.role) || heroRole.role)} size={16} label=""/><bdi>{roleDisplayName(heroRole.role, isAr)}</bdi></span>}
+              {heroRole && <span className="dh-status" data-state={heroRole.status}>{scheduleLabels[lang][heroRole.status]}</span>}
+            </p>
           </div>
-        </div>
-        <div className="dh-instrument" aria-hidden="true">
-          <span className="dh-ring"/><span className="dh-ring"/><span className="dh-ring"/>
-          <MusicalIcon identity={identity.primary.key} intensity="hero" size={190} label=""/>
-        </div>
+          <div className="dh-next-actions">
+            {heroPending && !locked(heroNext)
+              ? <button type="button" className="dh-primary k-press" disabled={saving} onClick={click => confirm(heroNext, click.currentTarget, 'top')}><Check size={16} aria-hidden="true"/>{copy('Confirm attendance', 'تأكيد الحضور')}</button>
+              : <Link ref={topAction} className="dh-primary k-press" to={heroSetlist ? setlistUrl(heroNext) : scheduleUrl(heroNext)}>{heroSetlist ? copy('Open setlist', 'فتح قائمة الترانيم') : copy('View event', 'عرض الفعالية')}<ArrowUpRight size={16} aria-hidden="true"/></Link>}
+          </div>
+        </div> : <p className="dh-quiet">{loading ? t('loading') : dashboardErrors.services ? unavailable : copy('Nothing assigned yet. Your next assignment will appear here.', 'لا توجد تكليفات بعد. سيظهر تكليفك القادم هنا.')}</p>}
       </div>
 
-      <div className="dh-cards">
-        <div className="dh-next" data-state={heroRole?.status || 'none'}>
-          <p className="dh-card-label"><Clock3 size={15} aria-hidden="true"/>{heroNext?.isRehearsal ? copy('Your next rehearsal', 'بروفتك القادمة') : copy('Your next service', 'خدمتك القادمة')}</p>
-          {heroNext ? <>
-            <p className="dh-next-title"><bdi>{heroNext.title}</bdi></p>
-            <p className="dh-next-meta">{dateLabel(heroNext.date, 'EEEE d MMMM')} <span aria-hidden="true">·</span> <bdi>{formatClock(heroNext.time, isAr)}</bdi>{heroRole && <> <span aria-hidden="true">·</span> <bdi>{roleDisplayName(heroRole.role, isAr)}</bdi></>}</p>
-            <div className="dh-next-actions">
-              {heroRole && <span className="dh-status" data-state={heroRole.status}>{scheduleLabels[lang][heroRole.status]}</span>}
-              {heroPending && !locked(heroNext)
-                ? <button type="button" className="dh-primary k-press" disabled={saving} onClick={click => confirm(heroNext, click.currentTarget, 'top')}><Check size={16} aria-hidden="true"/>{copy('Confirm attendance', 'تأكيد الحضور')}</button>
-                : <Link ref={topAction} className="dh-primary k-press" to={heroSetlist ? setlistUrl(heroNext) : scheduleUrl(heroNext)}>{heroSetlist ? copy('Open setlist', 'فتح قائمة الترانيم') : copy('View event', 'عرض الفعالية')}<ArrowUpRight size={16} aria-hidden="true"/></Link>}
-            </div>
-          </> : <p className="dh-next-title dh-quiet">{loading ? t('loading') : dashboardErrors.services ? unavailable : copy('Nothing assigned yet. Your next assignment will appear here.', 'لا توجد تكليفات بعد. سيظهر تكليفك القادم هنا.')}</p>}
-        </div>
-        {latestNews && <Link className="dh-note" to={`/announcements#announcement-${latestNews.id}`}>
-          <p className="dh-card-label"><Bell size={15} aria-hidden="true"/>{copy('From the team', 'من الفريق')}</p>
-          <p className="dh-note-title" dir="auto">{latestNews.title}</p>
-          <p className="dh-note-text" dir="auto">{latestNews.content}</p>
-        </Link>}
-      </div>
-      <HarmonicBars/>
+      {latestNews && <Link className="dh-note" to={`/announcements#announcement-${latestNews.id}`}>
+        <Bell size={16} aria-hidden="true"/>
+        <span className="dh-note-words">
+          <span className="dh-note-title" dir="auto">{latestNews.title}</span>
+          <span className="dh-note-text" dir="auto">{latestNews.content}</span>
+        </span>
+        <ArrowUpRight size={16} aria-hidden="true"/>
+      </Link>}
     </section>
 
     {notice && <p className="dashboard-notice" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}

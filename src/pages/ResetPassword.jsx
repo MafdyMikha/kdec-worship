@@ -31,10 +31,10 @@ export default function ResetPassword() {
   return (
     <div className="worship-login min-h-screen flex items-center justify-center p-4">
       <div className="relative w-full max-w-md">
-        <div className="worship-login-card rounded-3xl overflow-hidden">
+        <div className="worship-login-card overflow-hidden">
 
           <div className="worship-login-heading px-8 py-7 text-center">
-            <BrandLogo className="worship-auth-logo" surface="dark" eager sizes="76px" />
+            <BrandLogo className="worship-auth-logo" eager sizes="76px" />
             <h1 className="sr-only">KDEC Worship</h1>
             <p className="worship-brand-mantra">{isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}</p>
           </div>

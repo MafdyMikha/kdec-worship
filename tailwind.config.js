@@ -5,17 +5,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        candle: { DEFAULT:'#d9973a', soft:'#f7e8cf' },
-        nave: { DEFAULT:'#0a2233', 2:'#0f2d42', 3:'#163b55' },
         brand: { 50:'#eef6fa', 100:'#d6e9f3', 200:'#add2e6', 300:'#7cb6d4', 400:'#2f7aa3', 500:'#1474a6', 600:'#075f8f', 700:'#064f77', 800:'#063f5e', 900:'#0a2f45', 950:'#0a2233' },
         // Existing indigo utilities share the official Dobara blue scale.
         indigo: { 50:'#eef6fa', 100:'#d6e9f3', 200:'#add2e6', 300:'#7cb6d4', 400:'#2f7aa3', 500:'#1474a6', 600:'#075f8f', 700:'#064f77', 800:'#063f5e', 900:'#0a2f45', 950:'#0a2233' },
-        slate: { 50:'#f4f5f2', 100:'#eaeeec', 200:'#d9dfe0', 300:'#bcc8cd', 400:'#61727d', 500:'#4f606c', 600:'#4b5d69', 700:'#33464f', 800:'#1f323d', 900:'#13232f', 950:'#0a1822' },
+        slate: { 50:'#f5f6f7', 100:'#eef0f2', 200:'#e1e5e8', 300:'#c9d1d6', 400:'#61727d', 500:'#4f606c', 600:'#4b5d69', 700:'#33464f', 800:'#1f323d', 900:'#13232f', 950:'#0a1822' },
         white: '#ffffff',
       },
       fontFamily: {
-        display: ['"Bodoni Moda"', '"Bodoni 72"', 'Didot', 'Georgia', 'serif'],
-        body: ['Figtree', 'system-ui', 'sans-serif'],
+        display: ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        body: ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'Menlo', 'Consolas', 'monospace'],
       },
       animation: {
         'fade-in':  'fadeIn 0.2s ease-out',
