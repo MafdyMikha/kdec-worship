@@ -1,17 +1,21 @@
-import { KDEC_SYMBOLS } from '../assets/kdecLogo.js'
+import { KDEC_OFFICIAL_MARK } from '../assets/kdecLogo.js'
 
-export default function BrandLogo({ compact = false, className = '' }) {
-  return (
-    <svg
-      role="img"
-      aria-label="KDEC Worship"
-      viewBox={compact ? '0 0 240 264' : '0 0 320 384'}
-      width={compact ? 40 : 112}
-      height={compact ? 44 : 134.4}
-      className={`worship-brand-logo ${className}`}
-      focusable="false"
-    >
-      <use href={`${KDEC_SYMBOLS}#${compact ? 'tower' : 'lockup'}`} />
-    </svg>
-  )
+/**
+ * The official church mark, always on its own white ground so its original
+ * colours and proportions stay intact in light and dark themes.
+ *
+ * variant="mark"    – the mark alone (sizes are set by CSS via --brand-mark-h)
+ * variant="lockup"  – mark + "KDEC Worship" set in the interface typeface
+ */
+export default function BrandLogo({ variant = 'mark', compact = false, className = '', label = 'Kasr El Dobara Evangelical Church', sizes = '96px', eager = false }) {
+  const mark = <span className={`kdec-mark ${compact ? 'is-compact' : ''} ${variant === 'mark' ? className : ''}`}>
+    <img src={KDEC_OFFICIAL_MARK.src} srcSet={KDEC_OFFICIAL_MARK.srcSet} sizes={sizes}
+      width={KDEC_OFFICIAL_MARK.width} height={KDEC_OFFICIAL_MARK.height}
+      alt={variant === 'mark' ? label : ''} decoding="async" loading={eager ? 'eager' : 'lazy'} draggable="false"/>
+  </span>
+  if (variant === 'mark') return mark
+  return <span className={`kdec-lockup ${className}`} role="img" aria-label={`${label} · KDEC Worship`}>
+    {mark}
+    <span className="kdec-lockup-word" aria-hidden="true"><strong>KDEC</strong><span>Worship</span></span>
+  </span>
 }

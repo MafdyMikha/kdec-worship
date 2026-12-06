@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react'
 import { Save, Eye, EyeOff, Check, Calendar, Shield, Lock, Clock, Plus, X } from 'lucide-react'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
-import { Card, Btn, Badge, Avatar, Tabs } from '../components/ui'
-import BrandLogo from '../components/BrandLogo.jsx'
+import { Card, Btn, Badge, Tabs } from '../components/ui'
+import { IdentityBadge, MemberAvatar, MusicalIcon } from '../components/identity/index.jsx'
+import { identityForPerson, identityLabel } from '../lib/musicalIdentity.js'
 import { ACCESS_LEVEL_LABELS, isAdminUser } from '../lib/permissions.js'
 import { isPasswordLongEnough, PASSWORD_MIN_LENGTH, TEXT_LIMITS } from '../lib/validation.js'
 
@@ -17,7 +18,7 @@ const EMPTY_PERSON = Object.freeze({})
 
 export default function Profile() {
   const { isAr, t } = useLang()
-  const { currentUser, people, services, updateProfile, updatePassword, isDemoMode } = useStore()
+  const { currentUser, people, services, updateProfile, updatePassword, isDemoMode, worshipRoles } = useStore()
   const person = people.find(p => p.id === currentUser?.id) || EMPTY_PERSON
 
   const [tab,      setTab]      = useState('profile')
@@ -147,35 +148,38 @@ export default function Profile() {
     { label: t('myServices'),   value: 'services'     },
   ]
 
-  return (
-    <div className="max-w-2xl space-y-5 animate-fade-in">
+  const identity = identityForPerson(person, worshipRoles)
 
-      {/* Profile header */}
-      <Card className="p-6">
-        <div className="flex items-start gap-4 sm:gap-5">
+  return (
+    <div className="max-w-2xl space-y-5">
+
+      {/* Profile header: the person's musical identity, front and centre */}
+      <section className="k-profile-hero" aria-labelledby="profile-name">
+        <span className="k-profile-instrument" aria-hidden="true"><MusicalIcon identity={identity.primary.key} intensity="profile" size={112}/></span>
+        <div className="k-profile-person">
           <div className="relative">
-            <Avatar name={person.name || currentUser?.name} size="xl"/>
-            {isAdmin && <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center"><Shield size={12} aria-hidden="true" className="text-white"/></div>}
+            <MemberAvatar person={{ ...currentUser, ...person }} identity={identity.primary.key} size="xl"/>
+            {isAdmin && <div className="k-profile-admin" title={isAr ? 'مسؤول' : 'Admin'}><Shield size={12} aria-hidden="true"/></div>}
           </div>
-          <div className="flex-1">
-            <h2 className="font-display font-bold text-xl text-slate-800" dir="auto">{person.name || currentUser?.name}</h2>
-            <p className="text-slate-500 text-sm">
-              {((Array.isArray(person.roles) && person.roles.length>0) ? person.roles : (person.role?[person.role]:[])).join(' · ')} · {POSITION_LABEL[person.position] || person.position || POSITION_LABEL.Member}
-            </p>
-            <div className="flex items-center gap-2 mt-2 flex-wrap">
+          <div className="min-w-0">
+            <h2 id="profile-name" className="k-profile-name" dir="auto">{person.name || currentUser?.name}</h2>
+            <p className="k-profile-role" dir="auto">{identity.primary.roleName || identityLabel(identity.primary.key, isAr)} · {POSITION_LABEL[person.position] || person.position || POSITION_LABEL.Member}</p>
+            {identity.secondary.length > 0 && <div className="k-profile-secondary" aria-label={isAr ? 'أدوار أخرى' : 'Also serves as'}>
+              {identity.secondary.map(entry => <IdentityBadge key={entry.roleName} identity={entry.key} roleName={entry.roleName} size="xs" showLabel/>)}
+            </div>}
+            <div className="flex items-center gap-2 mt-3 flex-wrap">
               <Badge color={person.status==='active' ? 'green' : 'slate'} size="sm">
                 {STATUS_LABEL[person.status] || person.status}
               </Badge>
               {isAdmin && <Badge color="indigo" size="sm">{isAr ? 'مسؤول' : 'Admin'}</Badge>}
             </div>
-            <div className="flex gap-5 mt-3 text-sm">
-              <div><strong className="text-slate-700">{myServices.length}</strong> <span className="text-slate-400">{isAr?'خدمة':'services'}</span></div>
-              <div><strong className="text-slate-700">{confirmed}</strong> <span className="text-slate-400">{isAr?'مؤكدة':'confirmed'}</span></div>
-            </div>
           </div>
-          <div className="hidden sm:block"><BrandLogo compact className="w-10 h-11 opacity-30 flex-shrink-0"/></div>
         </div>
-      </Card>
+        <dl className="k-profile-stats">
+          <div><dt>{isAr?'خدمة':'Services'}</dt><dd>{myServices.length}</dd></div>
+          <div><dt>{isAr?'مؤكدة':'Confirmed'}</dt><dd>{confirmed}</dd></div>
+        </dl>
+      </section>
 
       <Tabs tabs={PROFILE_TABS} active={tab} onChange={setTab}/>
 

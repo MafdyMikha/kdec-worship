@@ -62,8 +62,11 @@ test('custom recurrence, attendance policy and participants survive save/reload 
  assert.throws(()=>planningOccurrences({...form,lateToleranceMode:'custom',lateToleranceMinutes:-1}),/whole number/)
 })
 test('downloaded QR card escapes user content and leaves rendered QR untouched',()=>{
- const svg=attendanceQrCard({qrSvg:'<svg data-test="qr"/>',logoSvg:'<svg viewBox="0 0 320 384"></svg>',title:'<script>alert("x")</script>',label:'A&B',date:'2026-11-02',time:'19:00'})
+ const svg=attendanceQrCard({qrSvg:'<svg data-test="qr"/>',logoDataUrl:'data:image/png;base64,iVBORw0KGgo=',title:'<script>alert("x")</script>',label:'A&B',date:'2026-11-02',time:'19:00'})
  assert.ok(!svg.includes('<script>'));assert.ok(svg.includes('&lt;script&gt;'))
  assert.ok(svg.includes('A&amp;B'));assert.ok(svg.includes('<svg data-test="qr"/>'))
  assert.ok(svg.includes('Scanning alone does not prove physical presence'))
+ assert.ok(svg.includes('href="data:image/png;base64,iVBORw0KGgo="'))
+ const unsafe=attendanceQrCard({qrSvg:'<svg/>',logoDataUrl:'javascript:alert(1)" onload="x',title:'T',label:'',date:'2026-11-02',time:'19:00'})
+ assert.ok(!unsafe.includes('javascript:'));assert.ok(!unsafe.includes('onload'))
 })

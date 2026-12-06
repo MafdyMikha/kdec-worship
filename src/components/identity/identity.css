@@ -1,0 +1,110 @@
+/* Musical identity: icon family, medallions, avatars. */
+.mi { display:inline-block; flex-shrink:0; overflow:visible; color:var(--mi-ink, currentColor); --mi-accent:var(--k-blue); }
+.mi[data-family=voice], .mi[data-family=leadership] { --mi-accent:var(--k-candle); }
+.mi[data-family=strings] { --mi-accent:#c07a43; }
+.mi[data-family=percussion] { --mi-accent:#2b8f84; }
+.mi[data-family=winds] { --mi-accent:#c49a2c; }
+.mi[data-family=tech] { --mi-accent:#4f7fa8; }
+.mi[data-family=serving] { --mi-accent:#b5657a; }
+.dark .mi { --mi-accent:var(--k-sky); }
+.dark .mi[data-family=voice], .dark .mi[data-family=leadership] { --mi-accent:var(--k-candle); }
+.dark .mi[data-family=strings] { --mi-accent:#e09a62; }
+.dark .mi[data-family=percussion] { --mi-accent:#4cc2b3; }
+.dark .mi[data-family=winds] { --mi-accent:#e2bb4f; }
+.dark .mi[data-family=tech] { --mi-accent:#86b3d9; }
+.dark .mi[data-family=serving] { --mi-accent:#e08ea3; }
+
+.mi .mi-a { transform-box:fill-box; transform-origin:center; animation-play-state:paused; }
+
+/* Vocabulary. Every keyframe starts and ends at the drawing's rest pose. */
+.mi:not([data-intensity=static]) .mi-key { animation:mi-key 2.4s var(--ease-standard) calc(var(--i,0) * .3s) infinite both; }
+.mi:not([data-intensity=static]) .mi-rise,
+.mi:not([data-intensity=static]) .mi-ring { animation:mi-ring 2.6s var(--ease-standard) calc(var(--i,0) * .45s) infinite both; transform-origin:center bottom; }
+.mi:not([data-intensity=static]) .mi-string { animation:mi-string .32s ease-in-out infinite alternate; }
+.mi:not([data-intensity=static]) .mi-string-slow { animation:mi-string .6s ease-in-out infinite alternate; }
+.mi:not([data-intensity=static]) .mi-pulse { animation:mi-flash 1.6s steps(1, end) calc(var(--i,0) * .4s) infinite both; }
+.mi:not([data-intensity=static]) .mi-pulse-slow { animation:mi-swell-ring 2.8s var(--ease-standard) calc(var(--i,0) * .9s) infinite both; }
+.mi:not([data-intensity=static]) .mi-stick { animation:mi-stick .9s var(--ease-spring) calc(var(--i,0) * .45s) infinite both; transform-origin:0% 0%; }
+.mi:not([data-intensity=static]) .mi-impact { animation:mi-impact .9s ease-out infinite both; }
+.mi:not([data-intensity=static]) .mi-cymbal { animation:mi-cymbal 1.8s ease-in-out infinite both; transform-origin:50% 100%; }
+.mi:not([data-intensity=static]) .mi-ring-beat { animation:mi-impact 1.2s ease-out calc(var(--i,0) * .6s) infinite both; }
+.mi:not([data-intensity=static]) .mi-bounce { animation:mi-bounce 1.2s var(--ease-spring) calc(var(--i,0) * .6s) infinite both; transform-origin:center bottom; }
+.mi:not([data-intensity=static]) .mi-bow { animation:mi-bow 2.4s ease-in-out infinite both; }
+.mi:not([data-intensity=static]) .mi-flow { animation:mi-flow 1.8s linear calc(var(--i,0) * -.4s) infinite both; }
+.mi:not([data-intensity=static]) .mi-air { animation:mi-air 1.1s linear infinite both; }
+.mi:not([data-intensity=static]) .mi-bar { animation:mi-bar 1.3s ease-in-out calc(var(--i,0) * .16s) infinite both; transform-origin:center bottom; }
+.mi:not([data-intensity=static]) .mi-bar-rise { animation:mi-bar 1.6s var(--ease-standard) calc(var(--i,0) * .2s) infinite both; transform-origin:center bottom; }
+.mi:not([data-intensity=static]) .mi-eq { animation:mi-bar 1s ease-in-out calc(var(--i,0) * .11s) infinite both; transform-origin:center bottom; }
+.mi:not([data-intensity=static]) .mi-crown { animation:mi-bar 2.4s ease-in-out calc(var(--i,0) * .3s) infinite both; transform-origin:center bottom; }
+.mi:not([data-intensity=static]) .mi-breathe { animation:mi-breathe 3.6s ease-in-out calc(var(--i,0) * .5s) infinite both; }
+.mi:not([data-intensity=static]) .mi-swell { animation:mi-swell 3.2s ease-in-out calc(var(--i,0) * .8s) infinite both; transform-origin:center; }
+.mi:not([data-intensity=static]) .mi-fader { animation:mi-fader 2.2s ease-in-out calc(var(--i,0) * .25s) infinite both; }
+.mi:not([data-intensity=static]) .mi-scroll { animation:mi-scroll 3s ease-in-out infinite both; }
+.mi:not([data-intensity=static]) .mi-beam { animation:mi-beam 3s ease-in-out infinite both; transform-origin:50% 0%; }
+.mi:not([data-intensity=static]) .mi-rec { animation:mi-flash 1.4s steps(1, end) infinite both; }
+.mi:not([data-intensity=static]) .mi-baton { animation:mi-baton 1.8s ease-in-out infinite both; transform-origin:0% 100%; }
+
+/* Playback: full loops only while on screen; subtle only while its host is hovered or focused. */
+.mi[data-live=true] .mi-a,
+.mi[data-intensity=subtle]:hover .mi-a,
+.mi-host:hover .mi[data-intensity=subtle] .mi-a,
+.mi-host:focus-visible .mi[data-intensity=subtle] .mi-a,
+.mi-host:focus-within .mi[data-intensity=subtle] .mi-a { animation-play-state:running; }
+
+@keyframes mi-key { 0%,55%,100% { opacity:0; } 15%,35% { opacity:1; } }
+@keyframes mi-ring { 0% { opacity:0; transform:scale(.82); } 35% { opacity:.95; } 100% { opacity:0; transform:scale(1.08); } }
+@keyframes mi-swell-ring { 0% { opacity:0; transform:scale(.8); } 40% { opacity:.55; } 100% { opacity:0; transform:scale(1.12); } }
+@keyframes mi-string { from { transform:translate(-.35px,.25px); } to { transform:translate(.35px,-.25px); } }
+@keyframes mi-flash { 0%,100% { opacity:0; } 20% { opacity:1; } 35% { opacity:0; } 50% { opacity:.85; } 60% { opacity:0; } }
+@keyframes mi-stick { 0%,100% { transform:rotate(0); } 30% { transform:rotate(9deg); } 45% { transform:rotate(-2deg); } }
+@keyframes mi-impact { 0%,25% { opacity:0; transform:scale(.6); } 40% { opacity:.9; } 100% { opacity:0; transform:scale(1.35); } }
+@keyframes mi-cymbal { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-6deg); } 60% { transform:rotate(3deg); } }
+@keyframes mi-bounce { 0%,100% { transform:scaleY(1); } 30% { transform:scaleY(.94); } 55% { transform:scaleY(1.02); } }
+@keyframes mi-bow { 0%,100% { transform:translate(0,0); } 50% { transform:translate(7px,-2.3px); } }
+@keyframes mi-flow { from { stroke-dashoffset:0; } to { stroke-dashoffset:-16; } }
+@keyframes mi-air { 0% { stroke-dashoffset:0; opacity:.25; } 50% { opacity:1; } 100% { stroke-dashoffset:14; opacity:.25; } }
+@keyframes mi-bar { 0%,100% { transform:scaleY(1); } 50% { transform:scaleY(.45); } }
+@keyframes mi-breathe { 0%,100% { transform:scale(1); } 50% { transform:scale(1.035); } }
+@keyframes mi-swell { 0%,100% { transform:scaleY(1); opacity:1; } 50% { transform:scaleY(.6); opacity:.65; } }
+@keyframes mi-fader { 0%,100% { transform:translateY(0); } 33% { transform:translateY(-6px); } 66% { transform:translateY(5px); } }
+@keyframes mi-scroll { 0%,30% { transform:translateY(0); opacity:1; } 45% { transform:translateY(-4px); opacity:0; } 55% { transform:translateY(4px); opacity:0; } 70%,100% { transform:translateY(0); opacity:1; } }
+@keyframes mi-beam { 0%,100% { transform:skewX(0); opacity:.22; } 50% { transform:skewX(-8deg); opacity:.32; } }
+@keyframes mi-baton { 0%,100% { transform:rotate(0); } 30% { transform:rotate(-10deg); } 60% { transform:rotate(6deg); } }
+
+/* Motion levels and system preferences: icons become finished drawings. */
+[data-motion=reduced] .mi .mi-a, [data-motion=minimal] .mi .mi-a { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .mi .mi-a { animation:none !important; } }
+@media print { .mi .mi-a { animation:none !important; } }
+
+/* Medallion */
+.mi-badge { display:inline-flex; align-items:center; gap:.5rem; min-inline-size:0; color:var(--text-p); }
+.mi-badge-disc { display:inline-grid; place-items:center; flex-shrink:0; border-radius:50%; background:var(--mi-disc, var(--accent-soft)); color:var(--k-ink); }
+.dark .mi-badge-disc { color:var(--text-p); }
+.mi-badge[data-family=voice] .mi-badge-disc, .mi-badge[data-family=leadership] .mi-badge-disc { --mi-disc:var(--k-candle-soft); }
+.mi-badge-xs .mi-badge-disc { inline-size:24px; block-size:24px; }
+.mi-badge-sm .mi-badge-disc { inline-size:30px; block-size:30px; }
+.mi-badge-md .mi-badge-disc { inline-size:38px; block-size:38px; }
+.mi-badge-lg .mi-badge-disc { inline-size:56px; block-size:56px; }
+.mi-badge-xl .mi-badge-disc { inline-size:92px; block-size:92px; }
+.mi-badge-label { font-size:.8125rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Avatar with identity chip */
+.k-avatar { position:relative; display:inline-block; flex-shrink:0; --size:40px; inline-size:var(--size); block-size:var(--size); }
+.k-avatar-xs { --size:28px; } .k-avatar-sm { --size:34px; } .k-avatar-md { --size:42px; } .k-avatar-lg { --size:56px; } .k-avatar-xl { --size:112px; }
+.k-avatar-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; border-radius:50%; background:linear-gradient(160deg, var(--k-blue), var(--k-nave)); color:#fff; font-weight:600; font-size:calc(var(--size) * .36); letter-spacing:.02em; box-shadow:0 0 0 2px var(--bg-card); }
+.k-avatar[data-family=voice] .k-avatar-face, .k-avatar[data-family=leadership] .k-avatar-face { background:linear-gradient(160deg, #a8691b, var(--k-nave)); }
+.k-avatar-face img { position:absolute; inset:0; inline-size:100%; block-size:100%; object-fit:cover; }
+.k-avatar-chip { position:absolute; inset-block-end:-3px; inset-inline-end:-5px; display:grid; place-items:center; inline-size:calc(var(--size) * .5); block-size:calc(var(--size) * .5); min-inline-size:20px; min-block-size:20px; border-radius:50%; background:var(--bg-card); color:var(--text-p); box-shadow:0 0 0 1.5px var(--border), 0 2px 6px rgba(7,52,82,.14); }
+.k-avatar-xs .k-avatar-chip, .k-avatar-sm .k-avatar-chip { inset-inline-end:-4px; }
+.k-avatar-xl .k-avatar-chip { inline-size:44px; block-size:44px; inset-inline-end:-2px; inset-block-end:2px; }
+
+/* Member row */
+.k-member { display:inline-flex; align-items:center; gap:.75rem; min-inline-size:0; }
+.k-member-text { display:grid; min-inline-size:0; line-height:1.3; }
+.k-member-name { font-weight:600; color:var(--text-p); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.k-member-role { font-size:.8125rem; color:var(--text-s); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.k-member-secondary { color:var(--text-m); }
+.k-avatar-initials { line-height:1; font-size:calc(var(--size) * .32); font-family:var(--font-body); }
+.k-avatar-lg .k-avatar-chip, .k-avatar-md .k-avatar-chip { inline-size:calc(var(--size) * .42); block-size:calc(var(--size) * .42); }
+.k-avatar-sm .k-avatar-chip, .k-avatar-xs .k-avatar-chip { min-inline-size:16px; min-block-size:16px; inline-size:16px; block-size:16px; inset-inline-end:-6px; inset-block-end:-4px; }
+.k-avatar-sm .k-avatar-chip svg, .k-avatar-xs .k-avatar-chip svg { inline-size:12px; block-size:12px; }

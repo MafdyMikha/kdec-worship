@@ -1,8 +1,8 @@
 .worship-app {
-  --dashboard-navy: #101923;
-  --dashboard-ivory: #f6f5f1;
+  --dashboard-navy: var(--k-nave);
+  --dashboard-ivory: var(--k-ivory);
   --dashboard-sand: var(--brand-sand);
-  --dashboard-sand-hover: #dfd1b5;
+  --dashboard-sand-hover: var(--k-candle-hover);
 
 }
 
@@ -14,13 +14,13 @@
     max-block-size: calc(100% - 2rem);
     min-block-size: 0;
     margin-inline: .85rem .25rem;
-    border: 1px solid #354651;
+    border: 1px solid var(--k-nave-line);
     border-radius: 999px;
     background: var(--dashboard-navy);
-    box-shadow: 0 6px 16px #10192329;
-    --border: #354651;
+    box-shadow: 0 6px 16px var(--k-nave)29;
+    --border: var(--k-nave-line);
     --text-p: var(--dashboard-ivory);
-    --text-s: #c5ced0;
+    --text-s: var(--k-mist);
   }
 
   .worship-sidebar.w-16 > .worship-sidebar-brand {
@@ -42,7 +42,7 @@
   }
 
   .worship-sidebar.w-16 a:hover {
-    background: #233a50;
+    background: var(--k-nave-3);
     color: var(--dashboard-ivory);
   }
 
@@ -53,7 +53,7 @@
   }
 
   .worship-sidebar.w-16 > button {
-    background: #233a50;
+    background: var(--k-nave-3);
     color: var(--dashboard-ivory);
   }
 
