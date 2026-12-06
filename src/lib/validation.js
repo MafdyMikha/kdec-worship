@@ -24,3 +24,13 @@ export const PASSWORD_MIN_LENGTH = 8
 export function isPasswordLongEnough(value) {
   return typeof value === 'string' && Array.from(value).length >= PASSWORD_MIN_LENGTH
 }
+
+// Maximum lengths, kept in step with the database triggers in
+// supabase/migrations/20261206120400_text_input_limits.sql.
+export const TEXT_LIMITS = Object.freeze({
+  announcementTitle: 200,
+  announcementContent: 10000,
+  personName: 120,
+  phone: 32,
+  notes: 2000,
+})

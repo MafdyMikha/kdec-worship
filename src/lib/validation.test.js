@@ -26,3 +26,17 @@ describe('email', () => {
     expect(isValidEmail(`${'a'.repeat(250)}@x.co`)).toBe(false)
   })
 })
+
+describe('TEXT_LIMITS', () => {
+  it('match the database limits', async () => {
+    const { TEXT_LIMITS } = await import('./validation.js')
+    const { readFileSync } = await import('node:fs')
+    const { cwd } = await import('node:process')
+    const sql = readFileSync(`${cwd()}/supabase/migrations/20261206120400_text_input_limits.sql`, 'utf8')
+    expect(sql).toContain(`old.title end, ins, ${TEXT_LIMITS.announcementTitle}, 'Title'`)
+    expect(sql).toContain(`old.content end, ins, ${TEXT_LIMITS.announcementContent}, 'Message'`)
+    expect(sql).toContain(`old.name end, ins, ${TEXT_LIMITS.personName}, 'Name'`)
+    expect(sql).toContain(`old.phone end, ins, ${TEXT_LIMITS.phone}, 'Phone'`)
+    expect(sql).toContain(`old.notes end, ins, ${TEXT_LIMITS.notes}, 'Notes'`)
+  })
+})

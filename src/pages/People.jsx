@@ -8,6 +8,7 @@ import { useLang } from '../lib/i18n.jsx'
 import { Card, Btn, Badge, Avatar, SearchInput, Modal, Input, Select, Textarea, Tabs, EmptyState, ConfirmDialog, StatusDot } from '../components/ui'
 import MemberAttendanceHistory from '../components/attendance/MemberAttendanceHistory.jsx'
 import { getAccessLevelLabel, hasPermission } from '../lib/permissions.js'
+import { TEXT_LIMITS } from '../lib/validation.js'
 
 const ROLE_COLOR = {
   'Worship Leader':'indigo','Music Director':'purple','Pianist/Keys':'blue',
@@ -214,15 +215,15 @@ function EditForm({ value,onChange,ROLES,t,isAr,protectAuthorization=false,canAs
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input label={t('fullName')} required value={value.name || ''} onChange={e => onChange({ ...value, name: e.target.value })}
+        <Input label={t('fullName')} required maxLength={TEXT_LIMITS.personName} value={value.name || ''} onChange={e => onChange({ ...value, name: e.target.value })}
           placeholder={isAr ? 'الاسم الكامل' : 'Full name'} dir="auto" autoComplete="name"/>
         <Input label={t('email')} type="email" value={value.email || ''} readOnly
           title={isAr?'يُدار بريد تسجيل الدخول من Supabase Authentication':'Sign-in email is managed in Supabase Authentication'} dir="ltr" className="bg-slate-50 text-slate-500"/>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input label={t('phone')} type="tel" value={value.phone || ''} onChange={e => onChange({ ...value, phone: e.target.value })}
+        <Input label={t('phone')} type="tel" maxLength={TEXT_LIMITS.phone} value={value.phone || ''} onChange={e => onChange({ ...value, phone: e.target.value })}
           placeholder="+20 100 000 0000" dir="ltr" autoComplete="tel" inputMode="tel"/>
-        <Input label={t('whatsapp')} type="tel" value={value.whatsapp || ''} onChange={e => onChange({ ...value, whatsapp: e.target.value })}
+        <Input label={t('whatsapp')} type="tel" maxLength={TEXT_LIMITS.phone} value={value.whatsapp || ''} onChange={e => onChange({ ...value, whatsapp: e.target.value })}
           placeholder="+20 100 000 0000" dir="ltr" inputMode="tel"/>
       </div>
 
@@ -241,7 +242,7 @@ function EditForm({ value,onChange,ROLES,t,isAr,protectAuthorization=false,canAs
         <option value="inactive">{t('inactive')}</option>
         <option value="on-leave">{t('onLeave')}</option>
       </Select>
-      <Textarea label={t('notes')} placeholder={isAr ? 'أي ملاحظات...' : 'Any notes...'} value={value.notes || ''} onChange={e => onChange({ ...value, notes: e.target.value })}/>
+      <Textarea label={t('notes')} maxLength={TEXT_LIMITS.notes} placeholder={isAr ? 'أي ملاحظات...' : 'Any notes...'} value={value.notes || ''} onChange={e => onChange({ ...value, notes: e.target.value })}/>
     </div>
   )
 }
