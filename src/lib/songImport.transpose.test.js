@@ -62,3 +62,29 @@ describe('transposeChord: mixed Arabic / English charts', () => {
     expect(transposeChord(transposeChord(chart, 5), -5)).toBe(chart)
   })
 })
+
+describe('transposeChord: edge cases', () => {
+  it.each([
+    ['Cb', 1, 'C'],
+    ['Fb', 1, 'F'],
+    ['E#', 1, 'F#'],
+    ['B#', -1, 'B'],
+    ['Cbmaj7/Eb', 2, 'Dbmaj7/F'],
+  ])('handles the rare spelling %s %+d -> %s', (chord, semitones, expected) => {
+    expect(transposeChord(chord, semitones)).toBe(expected)
+  })
+
+  it('handles very large shifts in both directions', () => {
+    expect(transposeChord('Am', -200)).toBe(transposeChord('Am', -200 % 12))
+    expect(transposeChord('Am', 1201)).toBe('A#m')
+  })
+
+  it('ignores fractions and invalid shift values instead of printing "undefined"', () => {
+    expect(transposeChord('C', 0.5)).toBe('C')
+    expect(transposeChord('C', 2.9)).toBe('D')
+    expect(transposeChord('C', '2')).toBe('D')
+    expect(transposeChord('C', 'abc')).toBe('C')
+    expect(transposeChord('C', Number.NaN)).toBe('C')
+    expect(transposeChord('C', Infinity)).toBe('C')
+  })
+})

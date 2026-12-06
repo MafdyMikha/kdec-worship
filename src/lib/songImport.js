@@ -290,12 +290,16 @@ function parseChordSymbol(value) {
   return {root:`${match[1]}${match[2]}`,suffix:match[3],bass:match[4]?`${match[4]}${match[5]}`:''}
 }
 
+// Spellings outside the two scales above, mapped to their pitch.
+const ENHARMONIC_INDEX = { Cb:11, Fb:4, 'E#':5, 'B#':0 }
+
 function transposeNote(note,semitones) {
   let index=SHARP_NOTES.indexOf(note)
   if(index<0)index=FLAT_NOTES.indexOf(note)
+  if(index<0)index=ENHARMONIC_INDEX[note] ?? -1
   if(index<0)return note
   const notes=note.endsWith('b')?FLAT_NOTES:SHARP_NOTES
-  return notes[(index+Number(semitones)+120)%12]
+  return notes[(((index+semitones)%12)+12)%12]
 }
 
 function transposeChordSymbol(value,semitones) {
@@ -367,7 +371,8 @@ function transposeChordLine(line,semitones) {
 
 export function transposeChord(chord, semitones = 0) {
   const value=String(chord ?? '')
-  if (!semitones || !value) return value
+  semitones=Math.trunc(Number(semitones))
+  if (!Number.isFinite(semitones) || !semitones || !value) return value
   if(parseChordSymbol(value))return transposeChordSymbol(value,semitones)
   return value.split('\n').map(line=>transposeChordLine(line,semitones)).join('\n')
 }
