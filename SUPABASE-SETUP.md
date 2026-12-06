@@ -30,6 +30,7 @@ For an existing project:
 12. Run `MIGRATION_attendance_custom_events.sql` for the current custom events, attendance policies, QR lifecycle and safe history.
 13. If using web push, follow `WEB-PUSH.md` and apply `MIGRATION_web_push.sql`.
 14. Apply `MIGRATION_ministry_insights.sql` last, then deploy the matching frontend.
+15. Then run every file in `supabase/migrations/` in filename order (security hardening; each file is rerunnable). A fresh `supabase-schema-FULL.sql` already includes them.
 
 If `MIGRATION_security_data_integrity.sql` was already applied before explicit attendance dates and end times were introduced, run `MIGRATION_attendance_session_timing.sql` once. New upgrades do not need the smaller migration because the main migration already includes the same columns and RPC behavior.
 
@@ -70,6 +71,12 @@ In **Authentication → URL Configuration**:
 - set the Site URL to the deployed application origin;
 - add the local development origin while testing;
 - allow the deployed `/reset-password` recovery URL.
+
+In **Authentication → Providers → Email** (or **Authentication → Policies / Password security**, depending on the dashboard version):
+
+- set the minimum password length to **8** (the app enforces the same rule);
+- turn on **leaked password protection** if your plan offers it;
+- keep **Confirm email** on, so invitations are only redeemed by the owner of the invited address.
 
 The hosting provider must rewrite application routes to `index.html`. This repository already supplies the Vercel rewrite in `vercel.json`.
 
