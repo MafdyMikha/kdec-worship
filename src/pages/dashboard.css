@@ -57,7 +57,7 @@
 .dh-words { min-inline-size: 0; }
 .dh-greeting {
   font-family: var(--font-display); font-weight: 600; font-size: clamp(2.1rem, 5.2vw, 4.25rem); line-height: 1.02;
-  letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; color: #fff;
+  letter-spacing: -.005em; text-wrap: balance; overflow-wrap: anywhere; color: #fff;
 }
 [dir=rtl] .dh-greeting { font-family: var(--font-display-ar); letter-spacing: 0; line-height: 1.25; font-size: clamp(2rem, 4.6vw, 3.6rem); }
 .dh-role { margin-block-start: .7rem; font-size: clamp(1rem, 1.6vw, 1.2rem); font-weight: 600; color: #f0c98a; }
@@ -124,10 +124,13 @@
 
 /* ── Journey ──────────────────────────────────────────────────────── */
 .journey-nav {
-  position: sticky; inset-block-start: .5rem; z-index: 5; display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none;
+  position: sticky; inset-block-start: .5rem; z-index: 5; display: flex; scroll-padding-inline: 1rem; gap: .35rem; overflow-x: auto; scrollbar-width: none;
   margin: 1.25rem 0 .5rem; padding: .35rem; border-radius: 999px; border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg-card) 92%, transparent); box-shadow: var(--shadow-c);
+  background: color-mix(in srgb, var(--bg-card) 96%, transparent); box-shadow: 0 -.5rem 0 0 var(--bg-page), var(--shadow-c);
 }
+.journey-nav a[aria-current=true] { background: var(--k-nave); color: #fff; }
+.dark .journey-nav a[aria-current=true] { background: var(--k-candle); color: var(--k-nave); }
+@media (max-width: 767px) { .journey-nav { -webkit-mask: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1.5rem), transparent); mask: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1.5rem), transparent); padding-inline: 1rem; } }
 @supports (backdrop-filter: blur(12px)) { .journey-nav { backdrop-filter: blur(12px) saturate(140%); } }
 .journey-nav::-webkit-scrollbar { display: none; }
 .journey-nav a { display: inline-flex; align-items: center; gap: .4rem; flex: none; min-block-size: 40px; padding: 0 .9rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; color: var(--text-s); white-space: nowrap; transition: background-color var(--motion-quick), color var(--motion-quick); }

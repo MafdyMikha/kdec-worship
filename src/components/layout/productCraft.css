@@ -17,7 +17,7 @@
 .worship-card:not([role=button]):hover { border-color: var(--border); }
 .worship-card[role=button]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .worship-button { border-radius: .7rem; font-weight: 600; }
-.worship-app .worship-button.bg-indigo-600, .worship-modal .worship-button.bg-indigo-600 { background: var(--k-nave-3); color: var(--k-ivory); box-shadow: 0 2px 4px var(--k-nave)12; }
+.worship-app .worship-button.bg-indigo-600, .worship-modal .worship-button.bg-indigo-600 { background: var(--k-nave-3); color: var(--k-ivory); box-shadow: 0 2px 4px rgba(10,34,51,.07); }
 .worship-app .worship-button.bg-indigo-600:hover, .worship-modal .worship-button.bg-indigo-600:hover { background: var(--k-blue); }
 .dark .worship-app .worship-button.bg-indigo-600, .dark .worship-modal .worship-button.bg-indigo-600 { background: var(--brand-sand); color: var(--k-nave); }
 .dark .worship-app .worship-button.bg-indigo-600:hover, .dark .worship-modal .worship-button.bg-indigo-600:hover { background: var(--k-candle-hover); }
@@ -26,7 +26,7 @@
 .worship-tabs { padding: 3px; margin-inline: -3px; }
 .worship-tabs [role=tablist] { background: var(--bg-muted); border-color: transparent; border-radius: .875rem; }
 .worship-tabs [role=tab] { min-block-size: 44px; border-radius: .625rem; }
-.worship-tabs [role=tab][aria-selected=true] { background: var(--bg-card); color: var(--text-p); box-shadow: 0 1px 4px var(--k-nave)12; }
+.worship-tabs [role=tab][aria-selected=true] { background: var(--bg-card); color: var(--text-p); box-shadow: 0 1px 4px rgba(10,34,51,.07); }
 .worship-app table { font-variant-numeric: tabular-nums; }
 .worship-app th { font-size: .8125rem; letter-spacing: .015em; }
 .worship-app td { border-block-end: 1px solid var(--border); }

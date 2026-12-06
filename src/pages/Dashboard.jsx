@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { format, isValid, parseISO } from 'date-fns'
 import { ar } from 'date-fns/locale'
@@ -6,7 +6,7 @@ import { ArrowUpRight, Bell, CalendarDays, Check, ClipboardList, Clock3, ListMus
 import BrandLogo from '../components/BrandLogo.jsx'
 import { MemberAvatar, MusicalIcon, IdentityBadge } from '../components/identity'
 import TeamStage from '../components/identity/TeamStage.jsx'
-import { identityForPerson, identityLabel } from '../lib/musicalIdentity.js'
+import { identityForPerson, identityLabel, roleDisplayName } from '../lib/musicalIdentity.js'
 import { buildParticipationInsights } from '../lib/participation.js'
 import { CountUp, Reveal, useMotion, useParallax } from '../motion'
 import { useStore } from '../store/useStore.jsx'
@@ -252,7 +252,20 @@ export default function Dashboard({ renderAssignmentActions }) {
     ['j-responses', copy('Needs your response', 'بانتظار ردك'), pending.length],
     ['j-updates', copy('Team updates', 'المستجدات')],
     ['j-insights', copy('Your participation', 'مشاركتك')],
-  ]
+  ]  // Mark the section in view so the chips show where the reader is.
+  const [activeSection, setActiveSection] = useState(null)
+  const journeyIds = journey.map(([id]) => id).join(' ')
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined
+    const sections = journeyIds.split(' ').map(id => document.getElementById(id)).filter(Boolean)
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+      if (visible) setActiveSection(visible.target.id)
+    }, { rootMargin: '-25% 0px -65% 0px' })
+    sections.forEach(section => observer.observe(section))
+    return () => observer.disconnect()
+  }, [journeyIds])
+
 
   return <div className="worship-dashboard">
     <div className="dashboard-heading">
@@ -276,7 +289,7 @@ export default function Dashboard({ renderAssignmentActions }) {
           <div className="dh-words">
             <h1 id="dh-greeting" className="dh-greeting">{copy('Welcome back,', 'أهلاً بعودتك،')} <bdi>{firstName}</bdi>.</h1>
             <p className="dh-role"><bdi>{identityLabel(identity.primary.key, isAr)}</bdi> <span aria-hidden="true">·</span> {copy('Worship Team', 'فريق التسبيح')}</p>
-            {identity.secondary.length > 0 && <p className="dh-also">{copy('Also serving as', 'يخدم أيضًا كـ')} {identity.secondary.map(entry => <bdi key={entry.key}>{entry.roleName}</bdi>).reduce((all, item, index) => index ? [...all, isAr ? '، ' : ', ', item] : [item], [])}</p>}
+            {identity.secondary.length > 0 && <p className="dh-also">{copy('Also serving as', 'يخدم أيضًا كـ')} {identity.secondary.map(entry => <bdi key={entry.roleName}>{roleDisplayName(entry.roleName, isAr)}</bdi>).reduce((all, item, index) => index ? [...all, isAr ? '، ' : ', ', item] : [item], [])}</p>}
           </div>
         </div>
         <div className="dh-instrument" aria-hidden="true">
@@ -290,7 +303,7 @@ export default function Dashboard({ renderAssignmentActions }) {
           <p className="dh-card-label"><Clock3 size={15} aria-hidden="true"/>{heroNext?.isRehearsal ? copy('Your next rehearsal', 'بروفتك القادمة') : copy('Your next service', 'خدمتك القادمة')}</p>
           {heroNext ? <>
             <p className="dh-next-title"><bdi>{heroNext.title}</bdi></p>
-            <p className="dh-next-meta">{dateLabel(heroNext.date, 'EEEE d MMMM')} <span aria-hidden="true">·</span> <bdi>{formatClock(heroNext.time, isAr)}</bdi>{heroRole && <> <span aria-hidden="true">·</span> <bdi>{heroRole.role}</bdi></>}</p>
+            <p className="dh-next-meta">{dateLabel(heroNext.date, 'EEEE d MMMM')} <span aria-hidden="true">·</span> <bdi>{formatClock(heroNext.time, isAr)}</bdi>{heroRole && <> <span aria-hidden="true">·</span> <bdi>{roleDisplayName(heroRole.role, isAr)}</bdi></>}</p>
             <div className="dh-next-actions">
               {heroRole && <span className="dh-status" data-state={heroRole.status}>{scheduleLabels[lang][heroRole.status]}</span>}
               {heroPending && !locked(heroNext)
@@ -312,7 +325,7 @@ export default function Dashboard({ renderAssignmentActions }) {
     {loading && <p className="dashboard-muted" role="status">{t('loading')}</p>}
 
     <nav className="journey-nav" aria-label={copy('Sections on this page', 'أقسام هذه الصفحة')}>
-      {journey.map(([id, label, count]) => <a key={id} href={`#${id}`} onClick={event => scrollToSection(event, id, level === 'full')}>{label}{count > 0 && <span className="journey-count">{count}</span>}</a>)}
+      {journey.map(([id, label, count]) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'true' : undefined} onClick={event => scrollToSection(event, id, level === 'full')}>{label}{count > 0 && <span className="journey-count">{count}</span>}</a>)}
     </nav>
 
     <JourneySection id="j-identity" title={copy('Your roles', 'أدوارك')} lead={copy('How you serve the worship team, from your profile.', 'طريقة خدمتك في فريق التسبيح، من ملفك الشخصي.')}>
@@ -320,16 +333,16 @@ export default function Dashboard({ renderAssignmentActions }) {
         <div className="identity-primary mi-host">
           <IdentityBadge identity={identity.primary.key} size="xl" intensity="card"/>
           <div>
-            <p className="identity-name">{identityLabel(identity.primary.key, isAr)}</p>
-            <p className="dashboard-muted">{identity.primary.roleName ? <>{copy('Primary role', 'الدور الأساسي')}: <bdi>{identity.primary.roleName}</bdi></> : copy('Add your roles in your profile.', 'أضف أدوارك من ملفك الشخصي.')}</p>
+            <p className="identity-name"><bdi>{roleDisplayName(identity.primary.roleName, isAr) || identityLabel(identity.primary.key, isAr)}</bdi></p>
+            <p className="dashboard-muted">{identity.primary.roleName ? copy('Your primary role', 'دورك الأساسي') : copy('Add your roles in your profile.', 'أضف أدوارك من ملفك الشخصي.')}</p>
           </div>
         </div>
         {identity.secondary.length > 0 && <ul className="identity-secondary">
-          {identity.secondary.map(entry => <li key={entry.key} className="mi-host"><IdentityBadge identity={entry.key} roleName={entry.roleName} size="md" intensity="card" showLabel/></li>)}
+          {identity.secondary.map(entry => <li key={entry.roleName} className="mi-host"><IdentityBadge identity={entry.key} roleName={entry.roleName} size="md" intensity="card" showLabel/></li>)}
         </ul>}
         <dl className="identity-facts">
           {joinDate && isValid(joinDate) && <div><dt>{copy('Serving since', 'يخدم منذ')}</dt><dd>{format(joinDate, 'MMMM yyyy', { locale: isAr ? ar : undefined })}</dd></div>}
-          {insights.topRole && <div><dt>{copy('Most served as', 'أكثر دور خدم فيه')}</dt><dd><bdi>{insights.topRole}</bdi></dd></div>}
+          {insights.topRole && <div><dt>{copy('Most served as', 'أكثر دور خدم فيه')}</dt><dd><bdi>{roleDisplayName(insights.topRole, isAr)}</bdi></dd></div>}
           <div><dt>{copy('Profile', 'الملف الشخصي')}</dt><dd><Link to="/profile">{copy('View and edit', 'عرض وتعديل')}</Link></dd></div>
         </dl>
       </div>

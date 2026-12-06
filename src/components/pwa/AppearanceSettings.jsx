@@ -24,6 +24,7 @@ export default function AppearanceSettings() {
   return <Card className="p-5 space-y-3">
     <h2 className="flex items-center gap-2 text-xl font-display font-semibold"><Layers size={19} aria-hidden="true"/>{isAr?'المظهر وسهولة القراءة':'Appearance & readability'}</h2>
     <label className="flex items-center gap-3 cursor-pointer min-h-11"><input type="checkbox" checked={reduced} onChange={event=>change(event.target.checked)}/><span className="font-medium text-sm">{isAr?'تقليل الشفافية':'Reduce transparency'}</span></label>
+    <p className="text-sm text-slate-500">{isAr?'استخدم خلفيات صلبة لأشرطة التنقل. إعدادات الجهاز لتقليل الحركة وزيادة التباين مدعومة أيضاً.':'Use solid navigation surfaces. Your device’s reduced-motion and increased-contrast preferences are also respected.'}</p>
     <fieldset className="k-motion-choice">
       <legend className="font-medium text-sm">{isAr?'الحركة':'Motion'}</legend>
       <div role="radiogroup" aria-label={isAr?'مستوى الحركة':'Motion level'}>
@@ -34,7 +35,6 @@ export default function AppearanceSettings() {
       </div>
       {motion.systemReduced&&<p className="text-xs text-slate-500">{isAr?'جهازك يطلب حركة أقل، لذلك لن تتجاوز الحركة المستوى المخفف.':'Your device asks for less motion, so motion stays at Reduced or below.'}</p>}
     </fieldset>
-    <p className="text-sm text-slate-500">{isAr?'استخدم خلفيات صلبة لأشرطة التنقل. إعدادات الجهاز لتقليل الحركة وزيادة التباين مدعومة أيضاً.':'Use solid navigation surfaces. Your device’s reduced-motion and increased-contrast preferences are also respected.'}</p>
     {error&&<p role="status" className="text-sm text-amber-700">{isAr?'تم تطبيق الاختيار لهذه الجلسة، لكن تعذر حفظه على الجهاز.':'Applied for this session, but the preference could not be saved on this device.'}</p>}
   </Card>
 }

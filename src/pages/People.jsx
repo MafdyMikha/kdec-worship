@@ -317,7 +317,7 @@ export default function People() {
         ].map(({ label, value, color }) => (
           <Card key={label} className={`p-4 ${color} border-0`}>
             <div className="text-2xl font-display font-bold">{value}</div>
-            <div className="text-xs font-medium mt-0.5 opacity-80">{label}</div>
+            <div className="text-xs font-medium mt-0.5">{label}</div>
           </Card>
         ))}
       </div>

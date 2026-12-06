@@ -86,3 +86,12 @@ test('Arabic frame drums, double bass and host resolve precisely', () => {
   assert.equal(resolveIdentity('Host'), 'service-leader')
   assert.notEqual(resolveIdentity('Ghost'), 'service-leader')
 })
+
+test('default role names are shown in Arabic; custom names stay as entered', async () => {
+  const { roleDisplayName } = await import('../src/lib/musicalIdentity.js')
+  assert.equal(roleDisplayName('Worship Leader', true), 'قائد التسبيح')
+  assert.equal(roleDisplayName('Pianist/Keys', true), 'بيانو/كيبورد')
+  assert.equal(roleDisplayName('Pianist/Keys', false), 'Pianist/Keys')
+  assert.equal(roleDisplayName('Oud Soloist', true), 'Oud Soloist')
+  assert.equal(roleDisplayName('', true), '')
+})

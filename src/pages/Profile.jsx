@@ -6,7 +6,7 @@ import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { Card, Btn, Badge, Tabs } from '../components/ui'
 import { IdentityBadge, MemberAvatar, MusicalIcon } from '../components/identity/index.jsx'
-import { identityForPerson, identityLabel } from '../lib/musicalIdentity.js'
+import { identityForPerson, identityLabel, roleDisplayName } from '../lib/musicalIdentity.js'
 import { ACCESS_LEVEL_LABELS, isAdminUser } from '../lib/permissions.js'
 import { isPasswordLongEnough, PASSWORD_MIN_LENGTH, TEXT_LIMITS } from '../lib/validation.js'
 
@@ -151,7 +151,7 @@ export default function Profile() {
   const identity = identityForPerson(person, worshipRoles)
 
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="max-w-4xl space-y-5">
 
       {/* Profile header: the person's musical identity, front and centre */}
       <section className="k-profile-hero" aria-labelledby="profile-name">
@@ -163,7 +163,7 @@ export default function Profile() {
           </div>
           <div className="min-w-0">
             <h2 id="profile-name" className="k-profile-name" dir="auto">{person.name || currentUser?.name}</h2>
-            <p className="k-profile-role" dir="auto">{identity.primary.roleName || identityLabel(identity.primary.key, isAr)} · {POSITION_LABEL[person.position] || person.position || POSITION_LABEL.Member}</p>
+            <p className="k-profile-role" dir="auto">{roleDisplayName(identity.primary.roleName, isAr) || identityLabel(identity.primary.key, isAr)} · {POSITION_LABEL[person.position] || person.position || POSITION_LABEL.Member}</p>
             {identity.secondary.length > 0 && <div className="k-profile-secondary" aria-label={isAr ? 'أدوار أخرى' : 'Also serves as'}>
               {identity.secondary.map(entry => <IdentityBadge key={entry.roleName} identity={entry.key} roleName={entry.roleName} size="xs" showLabel/>)}
             </div>}

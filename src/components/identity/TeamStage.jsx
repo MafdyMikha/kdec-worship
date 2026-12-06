@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { LayoutList, Theater } from 'lucide-react'
-import { buildStageArrangement } from '../../lib/musicalIdentity.js'
+import { buildStageArrangement, roleDisplayName } from '../../lib/musicalIdentity.js'
 import { useLang } from '../../lib/i18n.jsx'
 import { Reveal } from '../../motion'
 import { MemberAvatar, MemberIdentity } from './index.jsx'
@@ -18,11 +18,12 @@ const STATUS = {
 function Seat({ member, currentUserId, worshipRoles, isAr, style }) {
   const status = STATUS[member.status] || STATUS.pending
   const isMe = member.personId === currentUserId
-  return <li style={style} className="k-seat mi-host" data-status={member.status} data-me={isMe || undefined} tabIndex={0}
-    aria-label={`${member.person?.name || ''}, ${member.role}, ${status[isAr ? 'ar' : 'en']}${isMe ? (isAr ? '، أنت' : ', you') : ''}`}>
+  const role = roleDisplayName(member.role, isAr)
+  return <li style={style} className="k-seat mi-host" data-status={member.status} data-me={isMe || undefined}
+    aria-label={`${member.person?.name || ''}, ${role}, ${status[isAr ? 'ar' : 'en']}${isMe ? (isAr ? '، أنت' : ', you') : ''}`}>
     <MemberAvatar person={member.person} worshipRoles={worshipRoles} identity={member.identity} size="lg" intensity="subtle"/>
     <span className="k-seat-name" dir="auto">{member.person?.name?.split(/\s+/)[0] || '—'}{isMe && <span className="k-seat-me">{isAr ? 'أنت' : 'You'}</span>}</span>
-    <span className="k-seat-role" dir="auto">{member.role}</span>
+    <span className="k-seat-role" dir="auto" title={role}>{role}</span>
     <span className="k-seat-status"><span className="k-status-dot" aria-hidden="true"/>{status[isAr ? 'ar' : 'en']}</span>
   </li>
 }

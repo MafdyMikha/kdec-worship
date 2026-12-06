@@ -76,14 +76,14 @@ export default function QuarterlySchedule() {
   const months=Array.from({length:3},(_,index)=>new Date(+bounds.start.slice(0,4),+bounds.start.slice(5,7)-1+index,1))
   return <section className="max-w-7xl space-y-5" aria-label={isAr?'الجدول ربع السنوي':'Quarterly schedule'} aria-busy={loading||busy}>
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><p className="text-xs uppercase tracking-widest text-slate-500">KDEC Worship · Africa/Cairo</p><h2 className="mt-1 text-2xl font-display font-bold">{isAr?'الجدول ربع السنوي':'Quarterly calendar'}</h2><p className="mt-1 text-sm text-slate-500">{isAr?'كل فعاليات الفريق في مكان واحد.':'One place for every gathering, rehearsal and assignment.'}</p></div>
+      <div><p className="text-xs text-slate-500">{isAr?'KDEC Worship · بتوقيت القاهرة':'KDEC Worship · Cairo time'}</p><h2 className="mt-1 text-2xl font-display font-bold">{isAr?'الجدول ربع السنوي':'Quarterly calendar'}</h2><p className="mt-1 text-sm text-slate-500">{isAr?'كل فعاليات الفريق في مكان واحد.':'One place for every gathering, rehearsal and assignment.'}</p></div>
       <div className="flex flex-wrap gap-2">{manager&&<Btn variant="secondary" onClick={()=>setShowImport(true)}>{isAr?'رفع جدول جماعي':'Bulk upload'}</Btn>}<Btn variant="secondary" icon={<Download size={16}/>} onClick={()=>{try{exportQuarterPDF({services:services.filter(event=>exportIds.has(event.id)),slots:quarterly.slots,people,year,quarter,isAr})}catch(error){setError(error.message)}}}>{isAr?'تصدير PDF':'Export PDF'}</Btn>{canCreate&&<Btn icon={<Plus size={16}/>} disabled={!planningReady&&!isDemoMode} onClick={()=>openDate(today>=bounds.start&&today<bounds.end?today:bounds.start)}>{isAr?'إضافة فعالية':'Add event'}</Btn>}</div>
     </div>
     <Card className="p-4 space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <Select label={isAr?'السنة':'Year'} value={year} onChange={event=>choose('year',event.target.value)}>{Array.from({length:201},(_,i)=>2000+i).map(value=><option key={value} value={value}>{value}</option>)}</Select>
         <Select label={isAr?'الربع':'Quarter'} value={quarter} onChange={event=>choose('quarter',event.target.value)}>{[1,2,3,4].map(q=><option key={q} value={q}>{isAr?'الربع':'Q'} {q}</option>)}</Select>
-        <div className="min-w-0 flex-1"><Select label={isAr?'نوع الفعالية':'Event type'} value={kind} onChange={event=>setKind(event.target.value)}><option value="all">{isAr?'كل الأنواع':'All event types'}</option>{EVENT_TYPES.map(type=><option key={type.key} value={type.key}>{isAr?type.ar:type.en}</option>)}</Select></div>
+        <div className="min-w-[12rem] flex-1 basis-full sm:basis-auto"><Select label={isAr?'نوع الفعالية':'Event type'} value={kind} onChange={event=>setKind(event.target.value)}><option value="all">{isAr?'كل الأنواع':'All event types'}</option>{EVENT_TYPES.map(type=><option key={type.key} value={type.key}>{isAr?type.ar:type.en}</option>)}</Select></div>
         <Btn variant="secondary" disabled={busy||loading} onClick={()=>run(()=>loadAll())}>{loading?(isAr?'جارٍ التحميل…':'Loading…'):(isAr?'تحديث':'Refresh')}</Btn>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">

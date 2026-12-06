@@ -17,7 +17,7 @@
     border: 1px solid var(--k-nave-line);
     border-radius: 999px;
     background: var(--dashboard-navy);
-    box-shadow: 0 6px 16px var(--k-nave)29;
+    box-shadow: 0 6px 16px rgba(10,34,51,.16);
     --border: var(--k-nave-line);
     --text-p: var(--dashboard-ivory);
     --text-s: var(--k-mist);

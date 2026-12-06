@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import glyphs from './glyphs.jsx'
-import { identityForPerson, identityInfo, identityLabel } from '../../lib/musicalIdentity.js'
+import { identityForPerson, identityInfo, identityLabel, roleDisplayName } from '../../lib/musicalIdentity.js'
 import { iconIntensity, useInView, useMotion } from '../../motion'
 import { useLang } from '../../lib/i18n.jsx'
 import { safeAvatarUrl } from '../../lib/avatarUrl.js'
@@ -38,7 +38,7 @@ export function MusicalIcon({ identity = 'serving', intensity = 'static', size =
 export function IdentityBadge({ identity, roleName, intensity = 'static', size = 'md', showLabel = false, className = '' }) {
   const { isAr } = useLang()
   const px = { xs: 18, sm: 22, md: 28, lg: 40, xl: 64 }[size] || 28
-  const label = roleName || identityLabel(identity, isAr)
+  const label = roleDisplayName(roleName, isAr) || identityLabel(identity, isAr)
   return <span className={`mi-badge mi-badge-${size} ${className}`} data-family={identityInfo(identity).family} title={showLabel ? undefined : label}>
     <span className="mi-badge-disc"><MusicalIcon identity={identity} intensity={intensity} size={px} label={showLabel ? '' : label}/></span>
     {showLabel && <span className="mi-badge-label" dir="auto">{label}</span>}
@@ -69,8 +69,8 @@ export function MemberIdentity({ person, worshipRoles, roleName, intensity = 'st
     <MemberAvatar person={person} identity={primary.key} size={size} intensity={intensity}/>
     <span className="k-member-text">
       <span className="k-member-name" dir="auto">{person?.name || person?.email || (isAr ? 'عضو' : 'Member')}</span>
-      <span className="k-member-role" dir="auto">{primary.roleName || identityLabel(primary.key, isAr)}
-        {!roleName && identity.secondary.length > 0 && <span className="k-member-secondary"> · {identity.secondary.map(entry => entry.roleName).join(' · ')}</span>}
+      <span className="k-member-role" dir="auto">{roleDisplayName(primary.roleName, isAr) || identityLabel(primary.key, isAr)}
+        {!roleName && identity.secondary.length > 0 && <span className="k-member-secondary"> · {identity.secondary.map(entry => roleDisplayName(entry.roleName, isAr)).join(' · ')}</span>}
       </span>
       {children}
     </span>

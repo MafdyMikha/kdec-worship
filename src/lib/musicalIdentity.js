@@ -140,3 +140,22 @@ export function buildStageArrangement(team = [], worshipRoles = []) {
   }
   return ZONE_ORDER.map(id => ({ id, members: zones[id] })).filter(zone => zone.members.length)
 }
+
+// Arabic display names for the default role catalogue. Custom role names are
+// shown exactly as the team entered them; stored data is never rewritten.
+const DEFAULT_ROLE_AR = {
+  'worship leader': 'قائد التسبيح', 'music director': 'المدير الموسيقي', 'service leader': 'قائد الخدمة',
+  'vocalist': 'مرنم', 'vocal': 'مرنم', 'background vocal': 'صوت مساند', 'choir': 'كورال',
+  'pianist/keys': 'بيانو/كيبورد', 'piano': 'بيانو', 'keyboard': 'كيبورد',
+  'acoustic guitar': 'جيتار أكوستيك', 'electric guitar': 'جيتار كهربائي', 'bass guitar': 'جيتار باص',
+  'drummer': 'درامز', 'drums': 'درامز', 'percussion': 'إيقاع', 'violin': 'كمان', 'cello': 'تشيلو',
+  'saxophone': 'ساكسفون', 'aux instrument': 'آلة مساعدة', 'sound engineer': 'مهندس الصوت',
+  'projection': 'العرض', 'media': 'الميديا', 'lyrics': 'الكلمات', 'lighting': 'الإضاءة', 'camera': 'الكاميرا',
+}
+
+/** The role name to display: Arabic for known default roles in Arabic UI, otherwise unchanged. */
+export function roleDisplayName(roleName, isAr) {
+  if (!roleName) return ''
+  if (!isAr) return String(roleName)
+  return DEFAULT_ROLE_AR[String(roleName).trim().toLowerCase()] || String(roleName)
+}
