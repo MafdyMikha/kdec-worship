@@ -76,47 +76,40 @@ None found.
 
 ---
 
-## 2. What you need to do (step by step)
+## 2. Deployment status (done for you on 2026-12-06)
 
-> The app changes are safe to merge before or after the database steps; nothing breaks either way. But **the security fixes for H1, H2 and the QR window only take effect after step B.**
+You asked me to do the manual steps myself. Here is what was done and what still needs you.
 
-### A. Back up the database
-1. Open **supabase.com** → your project → **Database** → **Backups**.
-2. Make sure a recent backup exists (or create one if your plan allows).
+### ✅ Done
+- **Database (live project "Kdec-Worship"):** I first saved the definitions and permissions that the migrations change (`supabase/checks/rollback-20261206.sql` restores them if ever needed). Then:
+  - `preflight.sql` showed 17/17 ok;
+  - the five files in `supabase/migrations/` were applied in order;
+  - `verify.sql` showed 10/10 ok;
+  - a member profile edit was tested as a real signed-in member and rolled back. It worked.
+- **Supabase security advisor:** no new problems. What it still lists is expected:
+  - `validate_invitation` callable while signed out (the sign-up page needs it);
+  - app functions callable when signed in (each checks permissions itself);
+  - info notes for internal tables that have no browser policies on purpose.
+- **Vercel:** environment variables checked. There are only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY`, and no service-role key variable. Security headers on the live site are correct.
+- **Merge:** pull request opened from `qc/security-hardening`, CI green, merged into `main`; Vercel deploys it automatically.
 
-### B. Run the SQL files (Supabase → SQL Editor)
-For each file below: open it on GitHub (on the `qc/security-hardening` branch) or in your local copy, copy **all** of it, then in Supabase click **SQL Editor** → **New query** → paste → **Run**.
-
-1. **`supabase/checks/preflight.sql`** (read-only check). Every row must show **`ok = true`**. If any row says `false`, **stop and send me a screenshot**: it means an earlier upgrade is missing.
-2. **`supabase/migrations/20261206120100_invitations_rpc_only.sql`**
-3. **`supabase/migrations/20261206120200_restrict_function_execute.sql`**
-4. **`supabase/migrations/20261206120300_attendance_qr_window.sql`**
-5. **`supabase/migrations/20261206120400_text_input_limits.sql`**
-6. **`supabase/migrations/20261206120500_profile_identity_guards.sql`**
-7. **`supabase/checks/verify.sql`** (read-only check). Every row must show **`ok = true`**.
-
-Each migration shows "Success. No rows returned". Running one twice is harmless. If one shows an error, nothing from that file is applied; stop and send me the message.
-
-### C. Supabase Auth settings
-1. **Authentication → Providers → Email** (in some dashboard versions this is **Authentication → Policies** or **Password security**):
+### ⏳ Still needs you (about 2 minutes; my tools can't change Auth settings)
+In **supabase.com → your project → Authentication**:
+1. **Sign In / Providers → Email** (or **Password security**):
    - **Minimum password length: 8**
-   - **Leaked password protection: On** (if your plan offers it)
+   - **Leaked password protection: On** (the advisor flags this as off; it needs a Pro plan)
    - **Confirm email: On**
-2. **Authentication → URL Configuration**: confirm your live site address (e.g. `https://…vercel.app` or your domain) is the **Site URL**, and that `https://<your site>/reset-password` is in **Redirect URLs**.
-3. Optional (reduces spam sign-ups): **Authentication → Attack Protection → Enable CAPTCHA**. This needs a hCaptcha/Turnstile key, and the app would need a small change to show the CAPTCHA, so ask me first.
+2. **URL Configuration**: the **Site URL** is your live address, and `https://<your site>/reset-password` is in **Redirect URLs**.
 
-### D. Vercel
-No environment variable changes are needed. Just confirm in **Vercel → Project → Settings → Environment Variables** that only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (and optionally `VITE_VAPID_PUBLIC_KEY`) are set, and that **no** variable contains a `service_role` key.
+**Recommended:** GitHub → repository **Settings → Branches → Add rule** for `main` → **Require status checks to pass**.
 
-### E. Review and merge the branch in GitHub Desktop
-1. Open **GitHub Desktop** → **Current Repository: kdec-worship** → **Fetch origin**.
-2. **Current Branch** → choose **`qc/security-hardening`** to look at the changes (the **History** tab lists every commit with its explanation).
-3. On GitHub.com, open the repository → **Actions** tab. The latest run for this branch should show a **green ✓**.
-4. To merge: **Branch → Create Pull Request** (this opens GitHub in your browser) → **Create pull request** → wait for the green checks → **Merge pull request** → **Confirm merge**.
-5. Back in GitHub Desktop: switch to **main** → **Fetch origin** → **Pull origin**. Vercel deploys `main` automatically.
-6. After the deploy, sign in as a normal member and as an admin and spot-check: dashboard, schedule, a song with chords (transpose up/down), switching Arabic/English, dark/light, sending a WhatsApp invite, and a QR check-in during an event.
-
-**Recommended:** on GitHub → **Settings → Branches → Add branch protection rule** for `main` → tick **Require status checks to pass** and select the three CI jobs. This stops anything red from being merged.
+After the deploy, spot-check once as a member and as an admin:
+- dashboard;
+- a song with chords (transpose up and down);
+- Arabic/English;
+- dark/light;
+- a WhatsApp invite;
+- a QR check-in during an event.
 
 ### Behaviour changes your team will notice
 - **QR check-in** only works from 60 minutes before an event until it ends. Late scans show "This attendance code is not active yet or has expired."
