@@ -45,11 +45,12 @@ test('labels exist in both languages for every identity', () => {
   assert.equal(identityLabel('unknown-key'), 'Serving')
 })
 
-test('a person shows the primary role first and deduplicated secondary roles', () => {
+test('a person shows the primary role first and every other role they hold', () => {
   const identity = identityForPerson({ primaryRole: 'Pianist/Keys', roles: ['Worship Leader', 'Pianist/Keys', 'Keyboard'] })
   assert.equal(identity.primary.key, 'keyboard')
   assert.equal(identity.primary.roleName, 'Pianist/Keys')
-  assert.deepEqual(identity.secondary.map(entry => entry.key), ['worship-leader'])
+  assert.deepEqual(identity.secondary.map(entry => entry.roleName), ['Worship Leader', 'Keyboard'])
+  assert.deepEqual(identityForPerson({ roles: ['Projection', 'Lyrics'] }).secondary.map(entry => entry.roleName), ['Lyrics'])
   assert.equal(identityForPerson({ role: 'Drummer' }).primary.key, 'drums')
   assert.equal(identityForPerson({}).primary.key, 'serving')
   assert.equal(identityForPerson(null).primary.key, 'serving')
@@ -75,4 +76,13 @@ test('stage arrangement groups the team into illustrative zones and skips declin
   assert.equal(zones.find(zone => zone.id === 'lead').members[0].identity, 'worship-leader')
   assert.ok(!zones.flatMap(zone => zone.members).some(member => member.personId === 'e'))
   assert.deepEqual(buildStageArrangement([]), [])
+})
+
+test('Arabic frame drums, double bass and host resolve precisely', () => {
+  assert.equal(resolveIdentity('رق'), 'percussion')
+  assert.equal(resolveIdentity('دف'), 'percussion')
+  assert.equal(resolveIdentity('Double Bass'), 'cello')
+  assert.equal(resolveIdentity('Bass Guitar'), 'bass-guitar')
+  assert.equal(resolveIdentity('Host'), 'service-leader')
+  assert.notEqual(resolveIdentity('Ghost'), 'service-leader')
 })

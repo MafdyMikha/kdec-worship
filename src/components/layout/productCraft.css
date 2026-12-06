@@ -38,12 +38,6 @@
 .worship-modal [role=alert] { line-height: 1.65; }
 .worship-modal button[aria-label] { min-inline-size: 44px; min-block-size: 44px; }
 .worship-app main[data-page=settings] > .worship-content > div:last-child { max-inline-size: 52rem; }
-.worship-loading { min-block-size: 15rem; display: grid; align-content: center; gap: .875rem; inline-size: min(28rem, 100%); margin: auto; padding: 1.5rem; color: var(--text-s); }
-.worship-loading p { font-size: .875rem; }
-.worship-loading-bars { display: grid; gap: .65rem; }
-.worship-loading-bars span { block-size: .75rem; border-radius: 1rem; background: var(--bg-muted); }
-.worship-loading-bars span:nth-child(2) { inline-size: 75%; }
-.worship-loading-bars span:nth-child(3) { inline-size: 45%; }
 @media (min-width: 768px) {
   .worship-sidebar.w-60 { align-self: center; max-block-size: calc(100% - 2rem); margin-inline: .85rem .25rem; border: 1px solid var(--k-nave-line); border-radius: 1.75rem; background: var(--k-nave); --border: var(--k-nave-line); --text-p: var(--k-ivory); --text-s: var(--k-mist); --brand-ink: var(--k-ivory); }
   .worship-sidebar.w-60 a[aria-current=page] { background: var(--brand-sand); color: var(--k-nave); box-shadow: none; }
@@ -63,10 +57,7 @@
 }
 @media (max-width: 479px) { .worship-song-filters { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: no-preference) {
-  .worship-loading-bars { animation: craft-loading 1.5s ease-in-out infinite alternate; }
-  @keyframes craft-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes craft-loading { from { opacity: .5; } to { opacity: 1; } }
-}
+  }
 /* Align page titles with their reading column at every viewport width. */
 main[data-page=songs], main[data-page=attendance] { --craft-page-width: 64rem; }
 main[data-page=settings] { --craft-page-width: 52rem; }

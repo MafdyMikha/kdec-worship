@@ -38,7 +38,7 @@ export const IDENTITIES = {
 const RULES = [
   ['worship-leader', /worship\s*-?\s*lead|قائد\s*(ال)?(تسبيح|عبادة)|قائدة\s*(ال)?تسبيح/],
   ['music-director', /music(al)?\s*-?\s*director|band\s*-?\s*lead|مدير\s*(ال)?موسيق|مايسترو/],
-  ['service-leader', /service\s*-?\s*lead|host|mc\b|قائد\s*(ال)?(خدمة|اجتماع)|مقدم/],
+  ['service-leader', /service\s*-?\s*lead|\bhost\b|\bmc\b|قائد\s*(ال)?(خدمة|اجتماع)|مقدم/],
   ['sound-engineer', /sound|audio|mix|foh|front\s*of\s*house|مهندس\s*(ال)?صوت|صوتيات|ساوند|هندسة\s*(ال)?صوت/],
   ['soprano', /soprano|سوبرانو/],
   ['alto', /\balto\b|ألتو|التو/],
@@ -48,13 +48,13 @@ const RULES = [
   ['vocalist', /vocal|singer|voice|sing|مرنم|مرنمة|ترنيم|غناء|كورال|صوت/],
   ['keyboard', /key\s*board|\bkeys\b|synth|organ|كيبورد|كي\s*بورد|أورج|اورج|أورغ/],
   ['piano', /piano|pianist|بيانو/],
+  ['cello', /cello|double\s*bass|contrabass|upright\s*bass|تشيلو|تشللو|كونترباص/],
   ['bass-guitar', /bass|باص|بيز/],
   ['electric-guitar', /electric|lead\s*guitar|إلكتري|الكتري|كهرب/],
   ['acoustic-guitar', /guitar|acoustic|جيتار|جيتارة|غيتار|أكوستيك|اكوستيك/],
   ['drums', /drum|طبول|درامز|درمز|درام/],
-  ['percussion', /percussion|cajon|conga|bongo|darbuka|tabla|shaker|كاخون|إيقاع|ايقاع|دربكة|طبلة|رق\b|دف\b/],
+  ['percussion', /percussion|cajon|conga|bongo|darbuka|tabla|shaker|كاخون|إيقاع|ايقاع|دربكة|طبلة|(?:^|\s)(?:ال)?رق(?:\s|$)|(?:^|\s)(?:ال)?دف(?:\s|$)/],
   ['violin', /violin|viola|fiddle|كمان|فيولا/],
-  ['cello', /cello|double\s*bass|contrabass|تشيلو|تشللو|كونترباص/],
   ['oud', /\boud\b|qanun|kanun|عود|قانون/],
   ['saxophone', /sax|ساكس/],
   ['winds', /flute|trumpet|clarinet|horn|trombone|ney\b|wind|فلوت|ناي|ترومبيت|كلارينيت|نفخ/],
@@ -100,7 +100,7 @@ const personRoleNames = person => {
 
 /**
  * A member's musical identity from their role data: the primary role first,
- * then any secondary roles (deduplicated by identity).
+ * then every other role they hold (deduplicated by role name, so no role is hidden).
  */
 export function identityForPerson(person, worshipRoles = []) {
   const byName = new Map(worshipRoles.map(role => [String(role.name).toLowerCase(), role]))
@@ -108,7 +108,10 @@ export function identityForPerson(person, worshipRoles = []) {
   const all = personRoleNames(person).map(name => {
     const definition = byName.get(String(name).toLowerCase())
     return { roleName: name, key: resolveIdentity(definition || name) }
-  }).filter(entry => !seen.has(entry.key) && seen.add(entry.key))
+  }).filter(entry => {
+    const name = String(entry.roleName).trim().toLowerCase()
+    return !seen.has(name) && seen.add(name)
+  })
   return { primary: all[0] || { roleName: '', key: 'serving' }, secondary: all.slice(1) }
 }
 

@@ -10,7 +10,7 @@ import { MemberAvatar } from './identity/index.jsx'
 import { resolveIdentity } from '../lib/musicalIdentity.js'
 
 export default function PracticeTab({ service, canEdit=false }) {
-  const { people, setPractice, updatePracticeAttendance } = useStore()
+  const { people, setPractice, updatePracticeAttendance, worshipRoles = [] } = useStore()
   const { isAr, t } = useLang()
   const practice = service.practice
   const [editing, setEditing] = useState(canEdit && !practice?.enabled)
@@ -154,7 +154,7 @@ export default function PracticeTab({ service, canEdit=false }) {
               {team.map(m=>(
                 <Card key={m.personId} className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <MemberAvatar person={m.person} identity={resolveIdentity(m.role)} size="sm"/>
+                    <MemberAvatar person={m.person} identity={resolveIdentity(worshipRoles.find(entry => entry.name === m.role) || m.role)} size="sm"/>
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-slate-800 text-sm">{m.person?.name}</div>
                       <div className="text-xs text-slate-400">{m.role}</div>

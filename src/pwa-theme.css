@@ -1,4 +1,4 @@
-/* Option B identity, with an original calm backdrop and glass only on navigation.
+/* KDEC Worship identity: calm backdrop, with glass only on navigation.
    Content surfaces remain opaque. No native Apple material APIs are assumed. */
 :root {
   --pwa-glass:rgba(255,255,255,.9);

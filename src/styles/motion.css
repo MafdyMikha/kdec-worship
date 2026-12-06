@@ -35,15 +35,12 @@
 [data-motion=full] .k-press:active:not(:disabled) { transform:scale(.97); }
 
 /* Smooth disclosure for <details> without layout jank. */
-[data-motion=full] details.k-disclosure[open] > :not(summary) { animation:k-disclose var(--motion-base) var(--ease-emphasized) both; }
+[data-motion=full] .worship-app details[open] > :not(summary) { animation:k-disclose var(--motion-base) var(--ease-emphasized) both; }
 @keyframes k-disclose { from { opacity:0; transform:translate3d(0,-6px,0); } to { opacity:1; transform:none; } }
 
 /* Parallax is driven by --parallax from useParallax(). */
-.k-parallax { transform:translate3d(0, var(--parallax, 0px), 0); will-change:transform; }
-[data-motion=reduced] .k-parallax, [data-motion=minimal] .k-parallax { transform:none; will-change:auto; }
 
 /* Levels: reduced stops loops; minimal removes decorative motion entirely. */
-[data-motion=reduced] .k-loop, [data-motion=minimal] .k-loop { animation:none !important; }
 [data-motion=minimal] *, [data-motion=minimal] *::before, [data-motion=minimal] *::after {
   animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;
 }

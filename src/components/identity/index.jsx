@@ -3,6 +3,9 @@ import glyphs from './glyphs.jsx'
 import { identityForPerson, identityInfo, identityLabel } from '../../lib/musicalIdentity.js'
 import { iconIntensity, useInView, useMotion } from '../../motion'
 import { useLang } from '../../lib/i18n.jsx'
+import { safeAvatarUrl } from '../../lib/avatarUrl.js'
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
 import './identity.css'
 
 /**
@@ -47,11 +50,11 @@ const initialsOf = name => String(name || '?').trim().split(/\s+/).map(word => A
 /** Profile picture (or initials) with the member's primary identity chip. */
 export function MemberAvatar({ person, worshipRoles, identity, size = 'md', intensity = 'static', showIdentity = true, className = '' }) {
   const key = identity || identityForPerson(person, worshipRoles).primary.key
-  const photo = person?.avatar_url || person?.avatarUrl
+  const photo = safeAvatarUrl(person?.avatar_url || person?.avatarUrl, SUPABASE_URL)
   return <span className={`k-avatar k-avatar-${size} ${className}`} data-family={identityInfo(key).family}>
     <span className="k-avatar-face" aria-hidden="true">
       <span className="k-avatar-initials">{initialsOf(person?.name || person?.email)}</span>
-      {photo && <img src={photo} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.hidden = true }}/>}
+      {photo && <img src={photo} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event => { event.currentTarget.hidden = true }}/>}
     </span>
     {showIdentity && <span className="k-avatar-chip"><MusicalIcon identity={key} intensity={intensity} size={size === 'xl' ? 30 : size === 'lg' ? 20 : 15}/></span>}
   </span>

@@ -104,7 +104,8 @@ export default function Dashboard({ renderAssignmentActions }) {
   }, [selectedDay, teamView])
 
   function changeAgenda(apply) {
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Follow the app's motion level, which already folds in the device setting.
+    if (document.documentElement.dataset.motion === 'full') {
       const snapshot = agendaRef.current.cloneNode(true)
       snapshot.inert = true
       snapshot.setAttribute('aria-hidden', 'true')
@@ -119,11 +120,13 @@ export default function Dashboard({ renderAssignmentActions }) {
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState(null)
   const heroAction = useRef(null)
+  const topAction = useRef(null)
   const responsesHeading = useRef(null)
 
   useLayoutEffect(() => {
     if (saving || !notice || document.activeElement !== document.body) return
-    const target = notice.retryButton || (notice.returnFocus === 'hero' ? heroAction.current
+    const target = notice.retryButton || (notice.returnFocus === 'top' ? (topAction.current || heroAction.current)
+      : notice.returnFocus === 'hero' ? heroAction.current
       : notice.returnFocus === 'responses' ? responsesHeading.current : null)
     target?.focus()
   }, [notice, saving])
@@ -236,7 +239,9 @@ export default function Dashboard({ renderAssignmentActions }) {
   const heroSource = heroNext ? services.find(event => event.id === heroNext.parentId) : null
   const heroSetlist = heroSource?.setlist?.length ? heroSource.setlist.length : 0
   const latestNews = announcements[0] || null
-  const teamSource = nextSource || heroSource
+  // Prefer the event the member is assigned to, so "Serving with you" is true.
+  const teamSource = heroSource || nextSource
+  const onTeam = Boolean(teamSource?.team?.some(member => member.personId === currentUser?.id))
   const teamMembers = (teamSource?.team || []).map(member => ({ ...member, person: member.person || people.find(person => person.id === member.personId) }))
   const joinDate = currentUser.joinDate ? parseISO(currentUser.joinDate) : null
   const journey = [
@@ -289,8 +294,8 @@ export default function Dashboard({ renderAssignmentActions }) {
             <div className="dh-next-actions">
               {heroRole && <span className="dh-status" data-state={heroRole.status}>{scheduleLabels[lang][heroRole.status]}</span>}
               {heroPending && !locked(heroNext)
-                ? <button type="button" className="dh-primary k-press" disabled={saving} onClick={click => confirm(heroNext, click.currentTarget, 'hero')}><Check size={16} aria-hidden="true"/>{copy('Confirm attendance', 'تأكيد الحضور')}</button>
-                : <Link className="dh-primary k-press" to={heroSetlist ? setlistUrl(heroNext) : scheduleUrl(heroNext)}>{heroSetlist ? copy('Open setlist', 'فتح قائمة الترانيم') : copy('View event', 'عرض الفعالية')}<ArrowUpRight size={16} aria-hidden="true"/></Link>}
+                ? <button type="button" className="dh-primary k-press" disabled={saving} onClick={click => confirm(heroNext, click.currentTarget, 'top')}><Check size={16} aria-hidden="true"/>{copy('Confirm attendance', 'تأكيد الحضور')}</button>
+                : <Link ref={topAction} className="dh-primary k-press" to={heroSetlist ? setlistUrl(heroNext) : scheduleUrl(heroNext)}>{heroSetlist ? copy('Open setlist', 'فتح قائمة الترانيم') : copy('View event', 'عرض الفعالية')}<ArrowUpRight size={16} aria-hidden="true"/></Link>}
             </div>
           </> : <p className="dh-next-title dh-quiet">{loading ? t('loading') : dashboardErrors.services ? unavailable : copy('Nothing assigned yet. Your next assignment will appear here.', 'لا توجد تكليفات بعد. سيظهر تكليفك القادم هنا.')}</p>}
         </div>
@@ -406,7 +411,7 @@ export default function Dashboard({ renderAssignmentActions }) {
       </Panel>
     </JourneySection>
 
-    <JourneySection id="j-team" title={copy('Serving with you', 'يخدمون معك')} lead={teamSource ? <>{copy('The team for', 'الفريق في')} <bdi>{teamSource.title}</bdi></> : copy('The team will appear once you are assigned.', 'سيظهر الفريق عند تعيينك.')}>
+    <JourneySection id="j-team" title={onTeam || !teamSource ? copy('Serving with you', 'يخدمون معك') : copy('The team on duty', 'الفريق في الخدمة')} lead={teamSource ? <>{copy('The team for', 'الفريق في')} <bdi>{teamSource.title}</bdi></> : copy('The team will appear once you are assigned.', 'سيظهر الفريق عند تعيينك.')}>
       {teamSource ? <TeamStage team={teamMembers} worshipRoles={worshipRoles} currentUserId={currentUser.id}/>
         : empty(loading ? t('loading') : dashboardErrors.services ? unavailable : copy('No team to show yet.', 'لا يوجد فريق لعرضه بعد.'))}
     </JourneySection>

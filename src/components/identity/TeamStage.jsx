@@ -15,10 +15,10 @@ const STATUS = {
   declined: { en: 'Declined', ar: 'معتذر' },
 }
 
-function Seat({ member, currentUserId, worshipRoles, isAr }) {
+function Seat({ member, currentUserId, worshipRoles, isAr, style }) {
   const status = STATUS[member.status] || STATUS.pending
   const isMe = member.personId === currentUserId
-  return <li className="k-seat mi-host" data-status={member.status} data-me={isMe || undefined} tabIndex={0}
+  return <li style={style} className="k-seat mi-host" data-status={member.status} data-me={isMe || undefined} tabIndex={0}
     aria-label={`${member.person?.name || ''}, ${member.role}, ${status[isAr ? 'ar' : 'en']}${isMe ? (isAr ? '، أنت' : ', you') : ''}`}>
     <MemberAvatar person={member.person} worshipRoles={worshipRoles} identity={member.identity} size="lg" intensity="subtle"/>
     <span className="k-seat-name" dir="auto">{member.person?.name?.split(/\s+/)[0] || '—'}{isMe && <span className="k-seat-me">{isAr ? 'أنت' : 'You'}</span>}</span>

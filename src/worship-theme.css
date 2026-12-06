@@ -41,7 +41,7 @@
 @media(max-width:640px){.worship-service-layout>aside{display:block}.worship-next-service{padding:20px;}.worship-service-header{padding:16px;}.worship-service-header>div:last-child{flex-wrap:wrap;}.worship-service-header h2{font-size:24px;}.worship-app button,.worship-app a{touch-action:manipulation;}.worship-app .worship-button{min-height:44px;}}
 @media(prefers-reduced-motion:reduce){.worship-app *,.worship-login *{animation:none!important;transition:none!important;}}
 
-/* Option B · His Presence: shared surfaces and interaction treatments. */
+/* Shared surfaces and interaction treatments. */
 .worship-header {
   background: var(--bg-card);
   min-height: 76px;

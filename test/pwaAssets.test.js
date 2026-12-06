@@ -99,7 +99,7 @@ test('installation previews and metadata reference fresh, versioned official ico
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   assert.ok(html.includes(`href="${APP_ICONS.favicon}"`))
   // Keep the manifest's discovery URL stable for previously installed apps.
-  assert.ok(html.includes('href="/manifest.webmanifest?v=pwa4"'))
+  assert.ok(html.includes('href="/manifest.webmanifest?v=pwa5"'))
   for (const icon of [...manifest.icons, { src: APP_ICONS.apple180 }]) {
     assert.ok(icon.src.startsWith('/icons/kdec-official-') && !icon.src.includes('?'))
     const { width, height, channels, pixels } = png(icon.src.slice(1))

@@ -44,7 +44,7 @@ Appearance & readability → Reduce transparency.
    headers from `vercel.json`. `/sw.js` must have root scope and must not be
    served with an immutable cache policy.
 5. On the deployed origin, check these URLs in a browser or with `curl -I`:
-   `/schedule`, `/manifest.webmanifest?v=pwa4`, `/sw.js`, `/offline.html`,
+   `/schedule`, `/manifest.webmanifest?v=pwa5`, `/sw.js`, `/offline.html`,
    `/offline.css`, `/offline-retry.js`, `/icons/kdec-official-v6-192.png`,
    `/icons/kdec-official-v6-512.png`, `/icons/kdec-official-v6-maskable-512.png`, and
    `/icons/kdec-official-v6-apple-180.png`. Expect 200 responses and the actual file content;

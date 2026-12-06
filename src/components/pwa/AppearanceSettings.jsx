@@ -7,7 +7,7 @@ import { useMotion } from '../../motion'
 const MOTION_CHOICES = [
   { id: 'auto', en: 'Automatic', ar: 'تلقائي', hintEn: 'Follow this device', hintAr: 'حسب إعداد الجهاز' },
   { id: 'full', en: 'Full', ar: 'كاملة', hintEn: 'Reveals, instruments and transitions', hintAr: 'ظهور تدريجي وآلات وانتقالات' },
-  { id: 'reduced', en: 'Reduced', ar: 'مخففة', hintEn: 'Quick fades, no looping', hintAr: 'تلاشٍ سريع بلا تكرار' },
+  { id: 'reduced', en: 'Reduced', ar: 'مخففة', hintEn: 'Quick fades, no decorative loops', hintAr: 'تلاشٍ سريع بلا حركة زخرفية متكررة' },
   { id: 'minimal', en: 'Minimal', ar: 'بلا حركة', hintEn: 'Content appears at once', hintAr: 'يظهر المحتوى فورًا' },
 ]
 

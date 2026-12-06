@@ -177,8 +177,6 @@ input[type=checkbox], input[type=radio] { accent-color: var(--k-blue); }
 /* Auth logo on sign-in, invitation and recovery screens */
 .kdec-mark.worship-auth-logo { --brand-mark-h: 5.5rem; inline-size: auto; margin: 0 auto 1.1rem; }
 
-/* Generic loading block */
-.worship-loading { color: var(--text-s); }
 
 /* ── Sign-in: a lit stage beside a quiet form ────────────────────── */
 .worship-login-frame { max-inline-size: 28rem; }
