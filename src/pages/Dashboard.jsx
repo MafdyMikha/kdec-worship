@@ -230,7 +230,8 @@ export default function Dashboard({ renderAssignmentActions }) {
   const stageRef = useRef(null)
   useParallax(stageRef, -0.08)
   const identity = identityForPerson(currentUser, worshipRoles)
-  const displayName = (!isAr && currentUser.nameEn) || currentUser.name
+  // The edited profile name wins when it is already in Latin script; otherwise use the English name if there is one.
+  const displayName = (!isAr && !/[A-Za-z]/.test(currentUser.name || '') && currentUser.nameEn) || currentUser.name
   const firstName = displayName?.trim().split(/\s+/)[0] || currentUser.email
   const insights = buildParticipationInsights(services, currentUser.id, schedule.today)
   const heroNext = schedule.nextPersonal || null

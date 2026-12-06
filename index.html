@@ -29,7 +29,7 @@
       .kdec-boot-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(7,95,143,.35);opacity:0}
       html.dark .kdec-boot-ring{border-color:rgba(217,151,58,.45)}
       @media (prefers-reduced-motion:no-preference){
-        .kdec-boot-ring{animation:kdec-boot-ring 2.4s cubic-bezier(.2,.7,.2,1) infinite}
+        html:not([data-motion=reduced]):not([data-motion=minimal]) .kdec-boot-ring{animation:kdec-boot-ring 2.4s cubic-bezier(.2,.7,.2,1) infinite}
         .kdec-boot-ring:nth-child(2){animation-delay:.8s}.kdec-boot-ring:nth-child(3){animation-delay:1.6s}
       }
       @keyframes kdec-boot-ring{from{transform:scale(.5);opacity:.9}to{transform:scale(1.15);opacity:0}}

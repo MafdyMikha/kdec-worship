@@ -154,7 +154,7 @@ export default function Profile() {
     <div className="max-w-4xl space-y-5">
 
       {/* Profile header: the person's musical identity, front and centre */}
-      <section className="k-profile-hero" aria-labelledby="profile-name">
+      <section className="k-profile-hero" aria-labelledby="profile-hero-name">
         <span className="k-profile-instrument" aria-hidden="true"><MusicalIcon identity={identity.primary.key} intensity="profile" size={112}/></span>
         <div className="k-profile-person">
           <div className="relative">
@@ -162,7 +162,7 @@ export default function Profile() {
             {isAdmin && <div className="k-profile-admin" title={isAr ? 'مسؤول' : 'Admin'}><Shield size={12} aria-hidden="true"/></div>}
           </div>
           <div className="min-w-0">
-            <h2 id="profile-name" className="k-profile-name" dir="auto">{person.name || currentUser?.name}</h2>
+            <h2 id="profile-hero-name" className="k-profile-name" dir="auto">{person.name || currentUser?.name}</h2>
             <p className="k-profile-role" dir="auto">{roleDisplayName(identity.primary.roleName, isAr) || identityLabel(identity.primary.key, isAr)} · {POSITION_LABEL[person.position] || person.position || POSITION_LABEL.Member}</p>
             {identity.secondary.length > 0 && <div className="k-profile-secondary" aria-label={isAr ? 'أدوار أخرى' : 'Also serves as'}>
               {identity.secondary.map(entry => <IdentityBadge key={entry.roleName} identity={entry.key} roleName={entry.roleName} size="xs" showLabel/>)}
