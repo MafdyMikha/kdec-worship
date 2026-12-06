@@ -20,7 +20,7 @@ import { shouldReloadAuthProfile } from '../lib/authEvents.js'
 import { ACCESS_LEVELS, SYSTEM_PERMISSIONS, hasPermission, isAdminUser, isSuperAdminUser } from '../lib/permissions.js'
 import { parseLyricsSections, slugifySongPath } from '../lib/songImport.js'
 import { createDemoSongContent, prepareSongForm } from '../lib/songLibrary.js'
-import { isBlankText, isValidEmail, normalizeEmail, normalizeRequiredText } from '../lib/validation.js'
+import { isBlankText, isValidEmail, normalizeEmail, normalizeRequiredText, isPasswordLongEnough, PASSWORD_MIN_LENGTH } from '../lib/validation.js'
 
 // ─────────────────────────────────────────────────────────
 // Helpers
@@ -720,7 +720,7 @@ export function AppProvider({ children }) {
 
   const updatePassword = async (newPassword) => {
     if (isDemoMode) return { error: 'Not available in demo mode.' }
-    if (!newPassword || newPassword.length < 6) return { error: 'Password must be at least 6 characters.' }
+    if (!isPasswordLongEnough(newPassword)) return { error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters.` }
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) return { error: error.message }
     return { success: true }

@@ -3,6 +3,7 @@ import { Eye, EyeOff, KeyRound, CheckCircle, AlertCircle, Lock } from 'lucide-re
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
+import { isPasswordLongEnough, PASSWORD_MIN_LENGTH } from '../lib/validation.js'
 
 export default function ResetPassword() {
   const { updatePassword, finishPasswordRecovery } = useStore()
@@ -18,7 +19,7 @@ export default function ResetPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    if (password.length < 6)      { setError(isAr ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' : 'Password must be at least 6 characters'); return }
+    if (!isPasswordLongEnough(password)) { setError(isAr ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' : 'Password must be at least 8 characters'); return }
     if (password !== confirm)     { setError(isAr ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match'); return }
     setLoading(true)
     const result = await updatePassword(password)
@@ -69,7 +70,7 @@ export default function ResetPassword() {
                       <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"/>
                       <input id="recovery-password" name="new-password" type={showPass ? 'text' : 'password'} value={password}
                         onChange={e => setPassword(e.target.value)}
-                        placeholder="••••••••" required minLength={6} autoComplete="new-password"
+                        placeholder="••••••••" required minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password"
                         className="w-full pl-10 pr-10 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
                       <button type="button" onClick={() => setShowPass(!showPass)} aria-pressed={showPass}
                         aria-label={showPass?(isAr?'إخفاء كلمة المرور':'Hide password'):(isAr?'إظهار كلمة المرور':'Show password')}
@@ -84,7 +85,7 @@ export default function ResetPassword() {
                       {isAr ? 'تأكيد كلمة المرور' : 'Confirm Password'}
                     </label>
                     <input id="recovery-confirm" name="confirm-password" type="password" value={confirm} onChange={e => setConfirm(e.target.value)}
-                      placeholder="••••••••" required minLength={6} autoComplete="new-password"
+                      placeholder="••••••••" required minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password"
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
                   </div>
 

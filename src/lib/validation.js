@@ -16,3 +16,11 @@ export function isValidEmail(value) {
   const normalized = normalizeEmail(value)
   return normalized.length <= 254 && EMAIL_PATTERN.test(normalized)
 }
+
+// New and reset passwords. Keep in step with Supabase Auth → Providers → Email →
+// "Minimum password length" so the server enforces the same rule.
+export const PASSWORD_MIN_LENGTH = 8
+
+export function isPasswordLongEnough(value) {
+  return typeof value === 'string' && Array.from(value).length >= PASSWORD_MIN_LENGTH
+}

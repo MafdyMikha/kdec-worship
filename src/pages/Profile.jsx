@@ -7,6 +7,7 @@ import { useLang } from '../lib/i18n.jsx'
 import { Card, Btn, Badge, Avatar, Tabs } from '../components/ui'
 import BrandLogo from '../components/BrandLogo.jsx'
 import { ACCESS_LEVEL_LABELS, isAdminUser } from '../lib/permissions.js'
+import { isPasswordLongEnough, PASSWORD_MIN_LENGTH } from '../lib/validation.js'
 
 const DAYS_CONFIG = [
   { key:'sun' }, { key:'mon' }, { key:'tue' },
@@ -102,8 +103,8 @@ export default function Profile() {
       setPassError(isAr ? 'تغيير كلمة المرور غير متاح في وضع العرض التجريبي' : 'Password changes are not available in demo mode')
       return
     }
-    if (passForm.newPass.length < 6) {
-      setPassError(isAr ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' : 'Password must be at least 6 characters')
+    if (!isPasswordLongEnough(passForm.newPass)) {
+      setPassError(isAr ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' : 'Password must be at least 8 characters')
       return
     }
     if (passForm.newPass !== passForm.confirm) {
@@ -314,7 +315,7 @@ export default function Profile() {
             <label htmlFor="profile-new-password" className="block text-sm font-medium text-slate-700 mb-1.5">{t('newPassword')}</label>
             <input id="profile-new-password" name="new-password" type={showPass?'text':'password'} value={passForm.newPass}
               onChange={e=>{ setPassForm(f=>({...f,newPass:e.target.value})); setPassError(''); setPassSaved(false) }}
-              placeholder={isAr?'6 أحرف على الأقل':'At least 6 characters'} minLength={6} autoComplete="new-password" dir="ltr"
+              placeholder={isAr?'8 أحرف على الأقل':'At least 8 characters'} minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" dir="ltr"
               className="w-full px-3.5 py-2.5 pe-10 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
             <button type="button" onClick={() => setShowPass(!showPass)} aria-pressed={showPass}
               aria-label={showPass ? (isAr ? 'إخفاء كلمة المرور' : 'Hide password') : (isAr ? 'إظهار كلمة المرور' : 'Show password')}
@@ -326,7 +327,7 @@ export default function Profile() {
             <label htmlFor="profile-confirm-password" className="block text-sm font-medium text-slate-700 mb-1.5">{t('confirmPassword')}</label>
             <input id="profile-confirm-password" name="confirm-password" type="password" value={passForm.confirm}
               onChange={e=>{ setPassForm(f=>({...f,confirm:e.target.value})); setPassError(''); setPassSaved(false) }}
-              placeholder={isAr?'أعد كتابة كلمة المرور':'Re-enter password'} minLength={6} autoComplete="new-password" dir="ltr"
+              placeholder={isAr?'أعد كتابة كلمة المرور':'Re-enter password'} minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" dir="ltr"
               className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
           </div>
           <Btn onClick={handlePassword} disabled={savingPass || !passForm.newPass || !passForm.confirm} icon={<Lock size={14}/>}>

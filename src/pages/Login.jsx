@@ -5,6 +5,7 @@ import { useLang } from '../lib/i18n.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
 import PwaStatus from '../components/pwa/PwaStatus.jsx'
 import { getDemoAccount } from '../lib/demoAccounts.js'
+import { isPasswordLongEnough, PASSWORD_MIN_LENGTH } from '../lib/validation.js'
 
 export default function Login({ inviteCode }) {
   const { login, registerWithInvite, forgotPassword, isDemoMode } = useStore()
@@ -66,8 +67,8 @@ export default function Login({ inviteCode }) {
       setError(isAr ? 'أدخل اسمك الكامل' : 'Please enter your full name')
       return
     }
-    if (form.password.length < 6) {
-      setError(isAr ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' : 'Password must be at least 6 characters')
+    if (!isPasswordLongEnough(form.password)) {
+      setError(isAr ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' : 'Password must be at least 8 characters')
       return
     }
     if (form.password !== form.confirmPassword) {
@@ -264,11 +265,11 @@ export default function Login({ inviteCode }) {
                 <div className="relative">
                   <label htmlFor="register-password" className="block text-sm font-medium text-slate-700 mb-1.5">
                     {isAr ? 'كلمة المرور' : 'Password'} <span className="text-red-500">*</span>
-                    <span className="text-slate-400 font-normal ms-1">({isAr ? 'الحد الأدنى ٦ أحرف' : 'min. 6 characters'})</span>
+                    <span className="text-slate-400 font-normal ms-1">({isAr ? 'الحد الأدنى ٨ أحرف' : 'min. 8 characters'})</span>
                   </label>
                   <input id="register-password" name="new-password" type={showPass ? 'text' : 'password'} value={form.password}
                     onChange={e => set('password', e.target.value)}
-                    placeholder="••••••••" required minLength={6} autoComplete="new-password" dir="ltr"
+                    placeholder="••••••••" required minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" dir="ltr"
                     className="w-full px-4 py-3 pr-10 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
                   <button type="button" onClick={() => setShowPass(!showPass)} aria-pressed={showPass}
                     aria-label={showPass ? (isAr ? 'إخفاء كلمة المرور' : 'Hide password') : (isAr ? 'إظهار كلمة المرور' : 'Show password')}
@@ -282,7 +283,7 @@ export default function Login({ inviteCode }) {
                   </label>
                   <input id="register-confirm-password" name="confirm-password" type="password" value={form.confirmPassword}
                     onChange={e => set('confirmPassword', e.target.value)}
-                    placeholder={isAr ? 'أعد كتابة كلمة المرور' : 'Repeat password'} required minLength={6} autoComplete="new-password" dir="ltr"
+                    placeholder={isAr ? 'أعد كتابة كلمة المرور' : 'Repeat password'} required minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" dir="ltr"
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
                 </div>
                 <button type="submit" disabled={loading}
