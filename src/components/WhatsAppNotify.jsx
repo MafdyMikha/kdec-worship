@@ -35,7 +35,7 @@ export default function WhatsAppNotify({ service }) {
     if (!phone) return
     const msg = buildServiceNotificationMsg(service, p, entry.role)
     const url = buildWhatsAppUrl(phone, msg)
-    window.open(url,'_blank')
+    window.open(url,'_blank','noopener,noreferrer')
     setSent(s=>({...s,[entry.personId]:true}))
   }
 

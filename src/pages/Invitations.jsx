@@ -49,7 +49,7 @@ export default function Invitations() {
     const phone = (inv.phone||'').replace(/\s+/g,'').replace(/[^+\d]/g,'')
     const num   = phone.startsWith('+')?phone.slice(1):phone
     const url   = num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me?text=${encodeURIComponent(msg)}`
-    window.open(url,'_blank')
+    window.open(url,'_blank','noopener,noreferrer')
   }
 
   const handleEmail = (inv) => {

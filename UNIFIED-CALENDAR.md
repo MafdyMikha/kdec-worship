@@ -70,8 +70,8 @@ schema/data export first. Do not rerun the fresh schema. If older hardening has
 not been applied, follow `SUPABASE-SETUP.md` through security/data integrity,
 dynamic roles, QA, songs and rehearsal rules; then apply quarterly scheduling
 and finally unified calendar. Never run a historical fixed-weekly/youth migration
-after these files. The old `MIGRATION_youth_meeting_calendar.sql` is malformed and
-is not part of this upgrade path. The fresh schema already has legacy template
+after these files. The old `MIGRATION_youth_meeting_calendar.sql` was malformed and has been
+removed; it was never part of this upgrade path. The fresh schema already has legacy template
 columns; for an older database missing those columns, apply
 `MIGRATION_fixed_weekly_services.sql` before quarterly scheduling, without calling
 its generator. The final migrations replace the generator with a no-op.
