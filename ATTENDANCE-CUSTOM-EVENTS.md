@@ -99,8 +99,10 @@ scaffolding, not application migrations.
   authentication, validates publication/attendance/expiry, respects capacity, and
   reuses an existing record for duplicate scans. Rotation invalidates the old
   token; revocation stays in effect until regeneration. Closing stops the session.
-  Codes open at Cairo midnight on the occurrence date and expire at the earlier
-  of session expiry and occurrence end + six hours. Repeating sessions expire
+  Check-in opens 60 minutes before the occurrence starts (Cairo time) and closes
+  at the earlier of session expiry and the scheduled occurrence end
+  (`supabase/migrations/20261206120300_attendance_qr_window.sql`). Leaders can
+  still open, print, rotate and revoke the code in advance. Repeating sessions expire
   90 days after creation or their initial scheduled end, whichever is later.
 - **QR card:** approved logo outside the QR, high contrast and white quiet space,
   title/date/time, SVG download, print dialog and native fullscreen with an expanded-dialog fallback. Scanning alone

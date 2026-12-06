@@ -3,6 +3,8 @@ import { Check, Copy, Users, ChevronDown, ChevronUp, AlertCircle } from 'lucide-
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { Card, Btn, Badge, Avatar, Select } from '../components/ui'
+import { formatClock } from '../lib/time.js'
+import { buildWhatsAppUrl, hasValidWhatsAppNumber } from '../lib/phone.js'
 
 // ── WhatsApp icon SVG ───────────────────────────────────────
 const WaIcon = ({ size = 16 }) => (
@@ -12,13 +14,8 @@ const WaIcon = ({ size = 16 }) => (
 )
 
 // ── Build WhatsApp URL ──────────────────────────────────────
-const normalizePhone = phone => (phone || '').replace(/\D/g, '').replace(/^0/, '20')
-const hasValidPhone = phone => normalizePhone(phone).length >= 8
-
-const buildUrl = (phone, msg) => {
-  const clean = normalizePhone(phone)
-  return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`
-}
+const hasValidPhone = hasValidWhatsAppNumber
+const buildUrl = buildWhatsAppUrl
 
 // ── Fill template placeholders ──────────────────────────────
 const fillTemplate = (template, person, service) => {
@@ -500,4 +497,3 @@ export default function WhatsAppBulk() {
     </div>
   )
 }
-import { formatClock } from '../lib/time.js'

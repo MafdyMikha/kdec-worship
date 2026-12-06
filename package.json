@@ -13,41 +13,49 @@
     "prebuild": "node scripts/check-browser-env.mjs",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test",
-    "preview": "vite preview"
+    "test": "npm run test:node && npm run test:unit",
+    "preview": "vite preview",
+    "test:node": "node --test test/*.test.js",
+    "test:unit": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@supabase/supabase-js": "^2.103.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "autoprefixer": "^10.4.27",
     "date-fns": "^4.1.0",
     "lucide-react": "^1.7.0",
+    "postcss": "^8.5.26",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "react-router-dom": "^7.18.2",
-    "read-excel-file": "^9.3.4"
+    "react-router-dom": "^7.18.7",
+    "read-excel-file": "^9.3.4",
+    "tailwindcss": "^3.4.19",
+    "vite": "^8.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^5.2.0",
-    "autoprefixer": "^10.4.27",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
-    "postcss": "^8.5.26",
-    "tailwindcss": "^3.4.19",
-    "vite": "^8.2.1"
+    "jsdom": "^27.4.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@babel/core": "^7.29.7",
-    "brace-expansion": "^1.1.18",
-    "js-yaml": "^4.3.1",
+    "brace-expansion": "^1.1.22",
+    "js-yaml": "^4.3.2",
     "nanoid": "^3.3.18",
-    "ws": "^8.21.3"
+    "ws": "^8.23.1"
   }
 }

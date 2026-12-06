@@ -11,7 +11,7 @@ With the current schema/migration applied, attendance, events/RSVPs, organizatio
 
 ## Requirements
 
-- Node.js 20.19+ or 22.12+
+- Node.js 22.12+ (20.19+ still builds the app; the Vitest test runner needs 22.12+)
 - npm 10 or newer
 - A Supabase project for persistent or production use
 
@@ -35,13 +35,17 @@ Demo mode is available only when deliberately enabled for local development with
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the Vite development server |
-| `npm test` | Run Node's built-in unit tests |
+| `npm test` | Run all unit tests: Node's built-in tests in `test/` and Vitest + React Testing Library tests in `src/**/*.test.js(x)` |
+| `npm run test:node` / `npm run test:unit` | Run only one of the two suites |
+| `npm run test:watch` | Re-run Vitest tests on every change |
 | `npm run lint` | Run ESLint across the repository |
 | `npm run build` | Create the production bundle in `dist/` |
 | `npm run preview` | Preview the production bundle locally |
 | `npm audit` | Check the complete dependency tree for known advisories |
 
-Run tests, lint, and the production build before handing off a change.
+Run tests, lint, and the production build before handing off a change. GitHub Actions (`.github/workflows/ci.yml`) runs the same checks, `npm audit`, a gitleaks secret scan and the database security check below on every push.
+
+`node scripts/security-sql-check.mjs` loads the full schema into a throwaway local PostgreSQL database (set the usual `PGHOST`/`PGUSER`/`PGPASSWORD` variables) and verifies RLS, signed-out access, invitation and profile privilege rules, and the QR check-in window. Never point it at Supabase.
 
 ## Backend setup
 
@@ -81,7 +85,8 @@ src/lib/runtimeConfig.js    fail-closed live/demo environment validation
 src/lib/supabase.js         Supabase client creation
 src/lib/recurrence.js       tested recurrence generation
 src/lib/attendance.js       timezone-safe occurrence and attendance-timing helpers
-supabase-schema-FULL.sql    fresh-project base schema and RLS
+supabase-schema-FULL.sql    fresh-project base schema and RLS (already includes supabase/migrations)
+supabase/migrations/        security-hardening migrations, apply in filename order (see QA-REPORT.md)
 MIGRATION_dynamic_roles_admin.sql dynamic role/access/admin-control upgrade for existing projects
 MIGRATION_qa_hardening.sql  private member directory, validation, and attendance-expiry hardening
 MIGRATION_security_data_integrity.sql current rerunnable upgrade migration
@@ -92,7 +97,8 @@ MIGRATION_unified_calendar.sql canonical event fields, silent drafts and unified
 MIGRATION_calendar_cleanup.sql one-time backed-up archive of active non-Youth events
 MIGRATION_multi_role.sql    superseded legacy migration; do not combine
 scripts/check-browser-env.mjs blocks server secrets before bundling
-test/                       Node unit tests
+test/                       Node unit tests and SQL test fixtures
+src/**/*.test.js(x)         Vitest + React Testing Library tests
 ```
 
 The UI uses camelCase objects while Supabase columns use snake_case. Normalize at the data boundary and surface backend errors before showing success.
@@ -117,6 +123,10 @@ Use `npm run build` and publish `dist/`. Configure `VITE_SUPABASE_URL` and `VITE
 - The predev/prebuild guard rejects Supabase secret/service-role keys before Vite can bundle them.
 - Deactivate access at both the application and policy layers.
 - Review `npm audit` before releases; the checked-in dependency tree currently audits clean.
+- Database functions are not executable by signed-out visitors except `validate_invitation`; a new function that must be public needs an explicit `grant execute ... to anon` in its migration.
+- Invitations are created, cancelled and renewed only through the `admin_*_invitation` functions; the table itself is read-only to the browser.
+- Attendance QR check-in is accepted from 60 minutes before an occurrence starts until its scheduled end.
+- New and reset passwords need at least 8 characters; set the same minimum in Supabase Auth.
 
 ### Calendar-first planning and installable web app
 
