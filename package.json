@@ -13,8 +13,11 @@
     "prebuild": "node scripts/check-browser-env.mjs",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test",
-    "preview": "vite preview"
+    "test": "npm run test:node && npm run test:unit",
+    "preview": "vite preview",
+    "test:node": "node --test test/*.test.js",
+    "test:unit": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -36,12 +39,17 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
-    "globals": "^17.4.0"
+    "globals": "^17.4.0",
+    "jsdom": "^27.4.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@babel/core": "^7.29.7",
