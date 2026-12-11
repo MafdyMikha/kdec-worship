@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../../store/useStore.jsx'
 import { useLang } from '../../lib/i18n.jsx'
 import BrandLogo from '../BrandLogo.jsx'
+import { initialsOf } from '../../lib/initials.js'
 import { Badge } from '../ui'
 import { canAccessAdminControl, canManageWorship, hasPermission, isAdminUser } from '../../lib/permissions.js'
 
@@ -148,7 +149,7 @@ export default function Sidebar({ compactByDefault = false }) {
       {/* Settings */}
       <div className="px-2 py-3 border-t border-slate-800">
         <NavLink to="/profile" aria-label={t('profile')} className="worship-sidebar-profile flex items-center gap-3 px-3 py-3 rounded-lg">
-          <span className="worship-initials">{currentUser?.name?.slice(0,1) || 'K'}</span>
+          <span className="worship-initials">{initialsOf(currentUser?.name, 'K')}</span>
           {!collapsed && <span className="min-w-0"><span className="block text-sm font-medium truncate" dir="auto">{currentUser?.name}</span><span className="text-xs text-slate-500">{t('profile')}</span></span>}
         </NavLink>
         <NavLink to="/settings"

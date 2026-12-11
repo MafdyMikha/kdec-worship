@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import TimeInput from '../TimeInput'
 import { useLang } from '../../lib/i18n.jsx'
+import { initialsOf } from '../../lib/initials.js'
 
 // Button
 export function Btn({ children, onClick, variant = 'primary', size = 'md', className = '', disabled, type = 'button', icon, ...props }) {
@@ -49,7 +50,7 @@ export function Badge({ children, color = 'slate', size = 'sm', className='' }) 
 
 // Avatar
 export function Avatar({ name, size = 'md', color }) {
-  const initials = name?.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?'
+  const initials = initialsOf(name)
   // Darker avatar fills keep white initials above WCAG contrast targets.
   const colors = ['bg-indigo-600', 'bg-slate-600', 'bg-slate-700']
   const bg = color || colors[name?.charCodeAt(0) % colors.length] || colors[0]

@@ -38,7 +38,7 @@ test('weighted selection favors lower workload without starving heavier members'
 test('PDF layout escapes names and excludes private information and proposals',()=>{
   for(const isAr of [false,true]){
     const html=schedulePrintHtml({services:[{id:'s',title:'<script>alert(1)</script>',date:'2026-10-26',time:'18:00',status:'scheduled',team:[],notes:'PRIVATE NOTES'}],slots:[{serviceId:'s',role:'Guitar',personId:'p',state:'pending'}],people:[{id:'p',name:'اسم طويل & Name',email:'PRIVATE_EMAIL',phone:'PRIVATE_PHONE'}],year:2026,quarter:4,isAr})
-    assert.ok(html.includes('6:00 PM'))
+    assert.ok(html.includes(isAr?'٦:٠٠ م':'6:00 PM'))
     assert.ok(html.includes(isAr?'dir="rtl"':'dir="ltr"'))
     assert.ok(html.includes('&lt;script&gt;'))
     assert.ok(!html.includes('PRIVATE_'))

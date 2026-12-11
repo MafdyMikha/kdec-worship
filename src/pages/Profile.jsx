@@ -359,11 +359,11 @@ export default function Profile() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-slate-800 text-sm">{svc.title}</h3>
-                    <p className="text-xs text-slate-500">{svc.date} · {formatClock(svc.time)} · <strong>{me?.role}</strong></p>
+                    <p className="text-xs text-slate-500">{svc.date} · {formatClock(svc.time, isAr)} · <strong>{me?.role}</strong></p>
                     {svc.practice?.enabled && (
                       <div className="flex items-center gap-1.5 mt-1 text-xs text-emerald-600">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"/>
-                        {isAr?'بروفة':'Practice'}: {svc.practice.date} {isAr?'الساعة':'at'} {formatClock(svc.practice.time)}
+                        {isAr?'بروفة':'Practice'}: {svc.practice.date} {isAr?'الساعة':'at'} {formatClock(svc.practice.time, isAr)}
                       </div>
                     )}
                   </div>
