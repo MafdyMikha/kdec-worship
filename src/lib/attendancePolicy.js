@@ -1,6 +1,7 @@
 import { dateKeyInTimezone, zonedDateTimeToUtc } from './attendance.js'
 
 export const CAIRO = 'Africa/Cairo'
+export const CHECK_IN_OPENS_BEFORE_MS = 60 * 60000
 export function validTolerance(value) {
   return (typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value))) && Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 2147483647
 }
@@ -62,9 +63,10 @@ export function attendanceCodeError(session, code, day, now = new Date()) {
   if (!session.active) return 'This attendance session is closed.'
   if (!validOccurrence(session, day)) return 'This code is not valid for this occurrence.'
   const schedule = attendanceSchedule(session, day)
-  const opens = zonedDateTimeToUtc(day, '00:00', CAIRO)
-  const expiry = Math.min(new Date(session.expires_at).getTime(), schedule.end?.getTime() + 6 * 3600000)
-  if (now < opens || now.getTime() >= expiry) return 'This attendance code is not active yet or has expired.'
+  // Same window as the database: 60 minutes before the start until the scheduled end.
+  const opens = (schedule.start ?? zonedDateTimeToUtc(day, '00:00', CAIRO)).getTime() - CHECK_IN_OPENS_BEFORE_MS
+  const expiry = Math.min(new Date(session.expires_at).getTime(), schedule.end?.getTime() ?? Infinity)
+  if (now.getTime() < opens || now.getTime() >= expiry) return 'This attendance code is not active yet or has expired.'
   return ''
 }
 export function attendanceError(message, isAr) {

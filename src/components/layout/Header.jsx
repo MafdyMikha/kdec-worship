@@ -173,7 +173,7 @@ export default function Header({ children }) {
   return (
     <header className="dashboard-greeting">
       <div className="worship-heading-identity">
-        <BrandLogo compact className="worship-mobile-tower"/>
+        <BrandLogo compact className="worship-mobile-tower" sizes="32px"/>
         <div>
           <HeaderDate/>
           {children}

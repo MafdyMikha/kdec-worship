@@ -1,0 +1,235 @@
+/* KDEC Worship editorial layer. Loaded last; builds on the tokens in index.css.
+   Principles: flat surfaces separated by rules, one accent (Dobara blue), one
+   bilingual type family, motion only in answer to what a person does. */
+
+/* ── Official mark ─────────────────────────────────────────────────── */
+.kdec-mark {
+  --brand-mark-h: 5rem;
+  display: inline-grid; place-items: center; flex-shrink: 0;
+  block-size: var(--brand-mark-h); aspect-ratio: var(--brand-ratio, 1716 / 2716);
+}
+.kdec-mark img { display: block; block-size: 100%; inline-size: auto; user-select: none; -webkit-user-drag: none; }
+.kdec-ink-white { display: none !important; }
+.dark .kdec-mark[data-surface=auto] .kdec-ink-blue { display: none !important; }
+.dark .kdec-mark[data-surface=auto] .kdec-ink-white,
+.kdec-mark[data-surface=dark] .kdec-ink-white { display: block !important; }
+@media (forced-colors: active) { .kdec-mark img { forced-color-adjust: none; } }
+.kdec-mark.is-compact { --brand-mark-h: 2.25rem; }
+.kdec-lockup { --brand-mark-h: 2.5rem; display: inline-flex; align-items: center; gap: .7rem; color: var(--text-p); }
+.kdec-lockup .kdec-mark { --brand-mark-h: inherit; block-size: var(--brand-mark-h); }
+.kdec-lockup-word { display: grid; gap: .15rem; line-height: 1.1; }
+.kdec-lockup-word strong { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.kdec-lockup-word span { font-size: .8125rem; font-weight: 400; color: var(--text-s); }
+.kdec-mark-qr { --brand-mark-h: 4.5rem; }
+.kdec-mark.worship-mobile-tower { display: none; --brand-mark-h: 2.25rem; }
+@media (max-width: 767px) { .kdec-mark.worship-mobile-tower { display: inline-grid; } }
+
+/* ── Loader: the mark and a quiet progress line ────────────────────── */
+.k-loader { min-block-size: 60vh; display: grid; place-items: center; align-content: center; gap: 1rem; padding: 2rem; color: var(--text-s); text-align: center; }
+.k-loader-inline { min-block-size: 14rem; }
+.k-loader-stage { position: relative; display: grid; justify-items: center; gap: 1.1rem; }
+.k-loader-stage .kdec-mark { --brand-mark-h: 3.5rem; }
+.k-loader-ring { display: none; }
+.k-loader-stage::after { content: ''; inline-size: 4.5rem; block-size: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--border) 0 100%); background-color: var(--border); }
+[data-motion=full] .k-loader-stage::after, [data-motion=reduced] .k-loader-stage::after {
+  background: linear-gradient(90deg, transparent 0, var(--accent) 50%, transparent 100%) var(--border);
+  background-size: 50% 100%; background-repeat: no-repeat; animation: k-progress 1.2s ease-in-out infinite;
+}
+@keyframes k-progress { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+.k-loader p { font-size: .875rem; }
+
+/* ── Canvas and type ───────────────────────────────────────────────── */
+.worship-app, .worship-login, .worship-dashboard-shell { background: var(--bg-page); }
+body { font-feature-settings: 'kern', 'liga'; }
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.worship-app h1, .worship-app h2, .worship-app h3, .worship-modal h2, .worship-modal h3,
+.worship-app .font-display, .worship-modal .font-display { font-family: var(--font-display); letter-spacing: -.01em; }
+[dir=rtl] .worship-app h1, [dir=rtl] .worship-app h2, [dir=rtl] .worship-app h3,
+[dir=rtl] .worship-app .font-display, [dir=rtl] .worship-modal .font-display { font-family: var(--font-display-ar); letter-spacing: 0; }
+.worship-app .font-bold, .worship-modal .font-bold { font-weight: 600; }
+.worship-app .uppercase, .worship-modal .uppercase { text-transform: none; letter-spacing: 0; }
+.worship-app table, .k-num { font-variant-numeric: tabular-nums; }
+
+.worship-page-heading h1, .worship-header-page-title {
+  font-family: var(--font-display); font-weight: 600; letter-spacing: -.015em; line-height: 1.2;
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem); color: var(--text-p);
+}
+[dir=rtl] .worship-page-heading h1, [dir=rtl] .worship-header-page-title { font-family: var(--font-display-ar); letter-spacing: 0; line-height: 1.45; }
+.worship-page-heading p { color: var(--text-s); font-size: .9375rem; }
+.dashboard-greeting-date { color: var(--text-s); }
+.worship-content > .dashboard-greeting { max-inline-size: none; margin-inline: 0; }
+
+/* ── Sidebar: a plain column with a rule ───────────────────────────── */
+@media (min-width: 768px) {
+  .worship-sidebar, .worship-sidebar.w-16, .worship-sidebar.w-60 {
+    align-self: stretch; max-block-size: none; margin: 0; border: 0; border-inline-end: 1px solid var(--border);
+    border-radius: 0; background: var(--bg-sidebar); box-shadow: none; animation: none;
+    --border: var(--border); --text-p: var(--text-p); --text-s: var(--text-s);
+  }
+  .worship-sidebar.w-16 { inline-size: 4.25rem; }
+  .worship-sidebar.w-60 { inline-size: 15rem; }
+  .worship-sidebar-brand, .worship-sidebar.w-16 > .worship-sidebar-brand { border-block-end: 1px solid var(--border); }
+  .worship-sidebar.w-60 .worship-sidebar-brand { align-items: flex-start; padding: 1.25rem 1.25rem 1.1rem; }
+  .worship-sidebar.w-16 .worship-sidebar-brand { padding: 1rem .5rem; }
+  .worship-sidebar.w-60 .worship-brand-caption { text-align: start; text-transform: none; letter-spacing: 0; font-size: .75rem; color: var(--text-s); max-inline-size: none; }
+  .worship-sidebar nav { padding: .75rem .625rem; }
+  .worship-sidebar nav a { position: relative; min-block-size: 40px; margin-block-end: 2px; padding-block: .5rem; border-radius: var(--radius-m); color: var(--text-s); background: transparent; box-shadow: none; font-weight: 500; font-size: .875rem; }
+  .worship-sidebar.w-16 nav a { justify-content: center; padding: 0; }
+  .worship-sidebar nav a:hover:not([aria-current=page]) { background: var(--bg-muted); color: var(--text-p); }
+  .worship-sidebar nav a[aria-current=page], .worship-sidebar.w-16 nav a[aria-current=page] { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+  .worship-sidebar nav a[aria-current=page]::before { content: ''; position: absolute; inset-block: .55rem; inset-inline-start: -.625rem; inline-size: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+  [dir=rtl] .worship-sidebar nav a[aria-current=page]::before { border-radius: 3px 0 0 3px; }
+  .worship-sidebar .worship-nav-indicator { display: none !important; }
+  .worship-sidebar-toggle { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-s); border-radius: 50%; }
+  .worship-sidebar-toggle:hover { color: var(--text-p); border-color: var(--border-h); }
+  .worship-sidebar-profile { border-color: var(--border); }
+  .worship-sidebar .worship-initials { background: var(--accent-soft); color: var(--accent); }
+  .worship-sidebar :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+
+/* ── Header controls ───────────────────────────────────────────────── */
+.dashboard-utilities > button, .dashboard-account-trigger, .dashboard-utilities .header-language-switch {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: none;
+}
+.dashboard-utilities .header-language-switch { padding: 2px; }
+.dashboard-utilities .header-language-switch button { border-radius: 6px; color: var(--text-s); }
+.dashboard-utilities button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+.dashboard-utilities .header-notification-badge { background: var(--accent); color: #fff; }
+.dark .dashboard-utilities .header-notification-badge { color: #0d1a22; }
+.dashboard-utilities > button:hover, .dashboard-account-trigger:hover { border-color: var(--border-h); background: var(--bg-card); color: var(--text-p); }
+.dashboard-account-trigger { border-radius: 50%; }
+.dashboard-avatar { border-radius: 50%; overflow: hidden; background: transparent; }
+.worship-header { box-shadow: none; }
+@media (max-width: 767px) {
+  .worship-app .dashboard-greeting { flex-wrap: nowrap; align-items: center; }
+  .worship-app .dashboard-greeting > .worship-heading-identity { flex: 1 1 auto; min-inline-size: 0; }
+  .worship-app .dashboard-utilities { flex-wrap: nowrap; flex: none; gap: .375rem; }
+  .worship-app .dashboard-utilities > button, .worship-app .dashboard-account-trigger { inline-size: 40px; block-size: 40px; }
+  .worship-app .dashboard-utilities .header-language-switch button { min-inline-size: 36px; min-block-size: 34px; }
+  .worship-dashboard .dashboard-greeting-date { margin: 0; }
+}
+
+/* ── Mobile navigation: a flush bar with a rule ────────────────────── */
+@media (max-width: 767px) {
+  .worship-app .worship-mobile-nav {
+    inset-inline: 0; left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border-radius: 0;
+    border: 0; border-block-start: 1px solid var(--border); background: var(--bg-card) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .worship-mobile-nav a, .worship-mobile-nav button { min-height: 58px; border-radius: 0; color: var(--text-s); background: transparent; }
+  .worship-mobile-nav a[aria-current=page], .worship-mobile-nav a[aria-current=page] span { background: transparent; color: var(--accent); }
+  .worship-mobile-nav a[aria-current=page]::before { display: block; content: ''; position: absolute; top: -1px; inset-inline: 28%; height: 2px; border-radius: 0; background: var(--accent); }
+  .worship-mobile-nav a[aria-current=page] > svg { color: var(--accent); transform: none; }
+  #mobile-more-dialog { border-radius: var(--radius-l); box-shadow: var(--shadow-mo); }
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────── */
+.worship-app .worship-button, .worship-modal .worship-button, .worship-login .worship-button { border-radius: var(--radius-m); font-weight: 500; letter-spacing: 0; box-shadow: none; transform: none; }
+.worship-app .worship-button.bg-indigo-600, .worship-modal .worship-button.bg-indigo-600 { background: var(--k-blue); color: #fff; box-shadow: none; }
+.worship-app .worship-button.bg-indigo-600:hover, .worship-modal .worship-button.bg-indigo-600:hover { background: var(--k-blue-deep); }
+.dark .worship-app .worship-button.bg-indigo-600, .dark .worship-modal .worship-button.bg-indigo-600 { background: var(--accent); color: #0d1a22; }
+.dark .worship-app .worship-button.bg-indigo-600:hover, .dark .worship-modal .worship-button.bg-indigo-600:hover { background: var(--k-blue-deep); }
+.worship-button { transition: background-color var(--motion-quick), border-color var(--motion-quick), color var(--motion-quick); }
+.worship-button:active:not(:disabled) { transform: translateY(1px); }
+
+/* ── Fields ────────────────────────────────────────────────────────── */
+.worship-app input:not([type=checkbox]):not([type=radio]), .worship-app select, .worship-app textarea,
+.worship-modal input:not([type=checkbox]):not([type=radio]), .worship-modal select, .worship-modal textarea,
+.worship-login input:not([type=checkbox]):not([type=radio]) { border-radius: var(--radius-m); box-shadow: none; }
+.worship-app input:focus, .worship-app select:focus, .worship-app textarea:focus,
+.worship-modal input:focus, .worship-modal select:focus, .worship-modal textarea:focus,
+.worship-login input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); outline: none; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+
+/* ── Surfaces ──────────────────────────────────────────────────────── */
+.worship-card { border-radius: var(--radius-l); border-color: var(--border); box-shadow: none; }
+.worship-card[role=button] { transition: border-color var(--motion-quick); }
+.worship-card[role=button]:hover { border-color: var(--border-h); box-shadow: none; }
+.worship-stat > div:nth-child(2) { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Tabs: text with an underline, the way a document marks its sections. */
+.worship-tabs { padding: 0; margin: 0; }
+.worship-tabs [role=tablist] { gap: 1.5rem; background: transparent; border: 0; border-block-end: 1px solid var(--border); border-radius: 0; padding: 0; }
+.worship-tabs [role=tab] { position: relative; min-block-size: 44px; padding-inline: 0; border-radius: 0; background: transparent; color: var(--text-s); font-weight: 500; box-shadow: none; }
+.worship-tabs [role=tab]:hover { color: var(--text-p); background: transparent; }
+.worship-tabs [role=tab][aria-selected=true] { background: transparent; color: var(--text-p); box-shadow: none; }
+.worship-tabs [role=tab][aria-selected=true]::after { content: ''; position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 2px; background: var(--accent); }
+.worship-tabs [role=tab] > span:not(:first-child) { background: var(--bg-muted); color: var(--text-s); border-radius: 4px; }
+
+/* Modals and sheets */
+.worship-modal { border-radius: var(--radius-l); border: 1px solid var(--border); box-shadow: var(--shadow-mo); }
+.worship-modal h2 { font-weight: 600; font-size: 1.125rem; }
+@media (max-width: 639px) { .worship-modal { border-radius: var(--radius-l) var(--radius-l) 0 0; } }
+
+/* Empty states */
+.worship-empty { border-radius: var(--radius-l); border: 1px dashed var(--border-h); background: transparent; }
+.worship-empty > div:first-child { border-radius: var(--radius-m); background: var(--bg-muted); color: var(--text-s); }
+.worship-empty h3 { font-size: 1.125rem; font-weight: 600; }
+
+/* Tables */
+.worship-app thead, .worship-app thead tr { background: transparent; }
+.worship-app th { color: var(--text-s); font-weight: 500; font-size: .8125rem; border-block-end: 1px solid var(--border-h); }
+.worship-app tbody tr:hover { background: var(--bg-muted); }
+
+/* Toasts */
+[aria-live=polite] > .shadow-modal { border-radius: var(--radius-l); }
+
+/* ── Sign-in: one quiet column ─────────────────────────────────────── */
+.worship-login-frame { max-inline-size: 26rem; }
+.worship-login .worship-login-card { border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--bg-card); box-shadow: none; }
+.worship-login .worship-login-heading { padding: 2.25rem 2rem 1.5rem; background: transparent; color: var(--text-p); border-block-end: 1px solid var(--border); text-align: center; }
+.worship-login .kdec-mark.worship-auth-logo { --brand-mark-h: 5.75rem; margin: 0 auto 1.25rem; }
+.kdec-mark.worship-auth-logo { --brand-mark-h: 5rem; margin: 0 auto 1rem; }
+.worship-login .worship-login-heading .k-login-title { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -.01em; color: var(--text-p); }
+.worship-login .worship-login-heading .worship-brand-mantra { margin: .35rem auto 0; font-family: var(--font-body); font-size: .9375rem; color: var(--text-s); }
+[dir=rtl] .worship-login .worship-login-heading .worship-brand-mantra { font-family: var(--font-body-ar); font-size: .9375rem; }
+.k-login-church { margin: .15rem 0 0; color: var(--text-m); font-size: .8125rem; }
+.worship-login .worship-login-heading [role=group] { margin-block-start: 1rem; }
+.worship-login .worship-login-heading button { min-block-size: 32px; padding-inline: .6rem; border-radius: 6px; font-weight: 500; color: var(--text-s); background: transparent; }
+.worship-login .worship-login-heading button[aria-pressed=true] { background: var(--bg-muted); color: var(--text-p); }
+.worship-login-body h2 { font-weight: 600; }
+.worship-login-body button[type=submit], .worship-login-body .bg-indigo-600 { background: var(--k-blue); border-radius: var(--radius-m); box-shadow: none; }
+.worship-login-body button[type=submit]:hover:not(:disabled), .worship-login-body .bg-indigo-600:hover { background: var(--k-blue-deep); }
+.dark .worship-login-body button[type=submit], .dark .worship-login-body .bg-indigo-600 { background: var(--accent); color: #0d1a22; }
+
+/* Motion preference */
+.k-motion-choice { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.k-motion-choice [role=radiogroup] { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .5rem; }
+.k-motion-choice label { position: relative; display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .8rem; min-block-size: 44px; border-radius: var(--radius-m); border: 1px solid var(--border); background: var(--bg-card); cursor: pointer; }
+.k-motion-choice label:hover { border-color: var(--border-h); }
+.k-motion-choice label[data-active] { border-color: var(--accent); }
+.k-motion-choice label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.k-motion-choice input { margin-block-start: .2rem; }
+.k-motion-choice strong { display: block; font-size: .875rem; font-weight: 500; color: var(--text-p); }
+.k-motion-choice small { display: block; font-size: .75rem; color: var(--text-s); }
+
+/* ── Profile ───────────────────────────────────────────────────────── */
+.k-profile-hero { display: grid; gap: 1.25rem; padding-block: .25rem 1.5rem; border-block-end: 1px solid var(--border); }
+.k-profile-instrument { display: none; }
+.k-profile-person { display: flex; align-items: center; gap: 1.25rem; }
+.k-profile-name { margin: 0; font-size: clamp(1.5rem, 3vw, 1.875rem); font-weight: 600; line-height: 1.2; color: var(--text-p); }
+[dir=rtl] .k-profile-name { line-height: 1.45; }
+.k-profile-role { margin: .25rem 0 0; color: var(--text-s); font-size: .9375rem; }
+.k-profile-secondary { display: flex; flex-wrap: wrap; gap: .35rem; margin-block-start: .6rem; }
+.k-profile-admin { position: absolute; inset-block-end: -2px; inset-inline-start: -2px; inline-size: 1.4rem; block-size: 1.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 0 0 2px var(--bg-page); }
+.dark .k-profile-admin { color: #0d1a22; }
+.k-profile-stats { display: flex; gap: 2.5rem; margin: 0; }
+.k-profile-stats div { display: flex; flex-direction: column-reverse; }
+.k-profile-stats dt { font-size: .8125rem; color: var(--text-s); }
+.k-profile-stats dd { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--text-p); }
+@media (max-width: 520px) { .k-profile-person { align-items: flex-start; } }
+
+/* ── People ────────────────────────────────────────────────────────── */
+.k-person-card:hover { border-color: var(--border-h); }
+.k-person-roles { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+[dir=rtl] .k-person-card div[dir=ltr] { justify-content: flex-end; }
+
+/* ── Details ───────────────────────────────────────────────────────── */
+.k-service-title { line-height: 1.3; padding-block-end: .15rem; }
+.k-member-name, .k-member-role { unicode-bidi: plaintext; text-align: start; }
+
+/* One radius scale: 8px for controls, 12px for panels, whatever utility a page used. */
+.worship-app :is(.rounded-2xl, .rounded-3xl), .worship-modal :is(.rounded-2xl, .rounded-3xl) { border-radius: var(--radius-l); }
+.worship-app .rounded-xl, .worship-modal .rounded-xl { border-radius: var(--radius-m); }
+.worship-app :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-card) { box-shadow: none; }

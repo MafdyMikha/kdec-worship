@@ -37,7 +37,7 @@ test('worker displays Arabic push with a matching device binding and safe icons'
   await f.push({ binding: 'device-binding', body: 'تم تحديث الجدول', lang: 'ar', url: '/schedule', tag: 'job-1' })
   assert.equal(f.shown.length, 1)
   assert.equal(f.shown[0].dir, 'rtl')
-  assert.equal(f.shown[0].icon, '/icons/kdec-worship-v5-192.png')
+  assert.equal(f.shown[0].icon, '/icons/kdec-official-v7-192.png')
   assert.equal(f.shown[0].data.url, '/schedule')
 })
 test('logout/account switching gates queued notifications and old clicks', async () => {

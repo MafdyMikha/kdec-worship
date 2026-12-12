@@ -11,7 +11,7 @@ With the current schema/migration applied, attendance, events/RSVPs, organizatio
 
 ## Requirements
 
-- Node.js 20.19+ or 22.12+
+- Node.js 22.12+ or 24.x (20.19+ still builds the app; the Vitest test runner needs 22.12+). Node 25 and later are not listed in `engines`, so Vercel stays on Node 24 instead of moving to each new major version.
 - npm 10 or newer
 - A Supabase project for persistent or production use
 
@@ -35,13 +35,17 @@ Demo mode is available only when deliberately enabled for local development with
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the Vite development server |
-| `npm test` | Run Node's built-in unit tests |
+| `npm test` | Run all unit tests: Node's built-in tests in `test/` and Vitest + React Testing Library tests in `src/**/*.test.js(x)` |
+| `npm run test:node` / `npm run test:unit` | Run only one of the two suites |
+| `npm run test:watch` | Re-run Vitest tests on every change |
 | `npm run lint` | Run ESLint across the repository |
 | `npm run build` | Create the production bundle in `dist/` |
 | `npm run preview` | Preview the production bundle locally |
 | `npm audit` | Check the complete dependency tree for known advisories |
 
-Run tests, lint, and the production build before handing off a change.
+Run tests, lint, and the production build before handing off a change. GitHub Actions (`.github/workflows/ci.yml`) runs the same checks, `npm audit`, a gitleaks secret scan and the database security check below on every push.
+
+`node scripts/security-sql-check.mjs` loads the full schema into a throwaway local PostgreSQL database (set the usual `PGHOST`/`PGUSER`/`PGPASSWORD` variables) and verifies RLS, signed-out access, invitation and profile privilege rules, and the QR check-in window. Never point it at Supabase.
 
 ## Backend setup
 
@@ -81,7 +85,8 @@ src/lib/runtimeConfig.js    fail-closed live/demo environment validation
 src/lib/supabase.js         Supabase client creation
 src/lib/recurrence.js       tested recurrence generation
 src/lib/attendance.js       timezone-safe occurrence and attendance-timing helpers
-supabase-schema-FULL.sql    fresh-project base schema and RLS
+supabase-schema-FULL.sql    fresh-project base schema and RLS (already includes supabase/migrations)
+supabase/migrations/        security-hardening migrations, apply in filename order (see QA-REPORT.md)
 MIGRATION_dynamic_roles_admin.sql dynamic role/access/admin-control upgrade for existing projects
 MIGRATION_qa_hardening.sql  private member directory, validation, and attendance-expiry hardening
 MIGRATION_security_data_integrity.sql current rerunnable upgrade migration
@@ -90,17 +95,17 @@ MIGRATION_song_bulk_management.sql lyrics, Pro Chords, private chart storage, an
 MIGRATION_quarterly_scheduling.sql quarterly schedule publication, replacement approval, notifications and RLS
 MIGRATION_unified_calendar.sql canonical event fields, silent drafts and unified publication
 MIGRATION_calendar_cleanup.sql one-time backed-up archive of active non-Youth events
-MIGRATION_function_grants_lockdown.sql apply last: closes signed-out access to privileged functions
 MIGRATION_multi_role.sql    superseded legacy migration; do not combine
 scripts/check-browser-env.mjs blocks server secrets before bundling
-test/                       Node unit tests
+test/                       Node unit tests and SQL test fixtures
+src/**/*.test.js(x)         Vitest + React Testing Library tests
 ```
 
 The UI uses camelCase objects while Supabase columns use snake_case. Normalize at the data boundary and surface backend errors before showing success.
 
 ### Visual design
 
-The warm light theme uses ivory, sand, dusty rose, and espresso, with DM Sans / Outfit for English and Cairo for Arabic. Shared palette values live in `tailwind.config.js` and `src/index.css`; layout and component treatments live in `src/worship-theme.css`. Existing dark-mode preferences and RTL navigation remain supported.
+The interface uses the official Kasr El Dobara mark in a quiet, editorial layout: flat surfaces divided by thin rules, the Dobara blue as the only accent, and IBM Plex Sans with IBM Plex Sans Arabic in sentence case. Tokens live in `src/index.css` and `tailwind.config.js`; the shared visual layer is `src/styles/kdec.css`. The dashboard opens with the member's next assignment. The motion system (`src/motion/`) supports Full, Reduced and Minimal levels and respects the device's reduced-motion setting. Role-driven musical identity icons and the illustrative team stage live in `src/components/identity/`. See [BRANDING.md](BRANDING.md). Light/dark themes, Arabic RTL and mobile navigation remain supported.
 
 Dashboard and member-home summaries use the current service and assignment data. Rehearsal reminders are derived from saved service practice details; they do not send notifications. Service planning keeps the existing editable setlist and team workflows, with a desktop team summary beside the setlist and stacked sections on mobile. The redesign does not change database permissions or add a backend dependency.
 
@@ -118,6 +123,10 @@ Use `npm run build` and publish `dist/`. Configure `VITE_SUPABASE_URL` and `VITE
 - The predev/prebuild guard rejects Supabase secret/service-role keys before Vite can bundle them.
 - Deactivate access at both the application and policy layers.
 - Review `npm audit` before releases; the checked-in dependency tree currently audits clean.
+- Database functions are not executable by signed-out visitors except `validate_invitation`; a new function that must be public needs an explicit `grant execute ... to anon` in its migration.
+- Invitations are created, cancelled and renewed only through the `admin_*_invitation` functions; the table itself is read-only to the browser.
+- Attendance QR check-in is accepted from 60 minutes before an occurrence starts until its scheduled end.
+- New and reset passwords need at least 8 characters; set the same minimum in Supabase Auth.
 
 ### Calendar-first planning and installable web app
 
@@ -171,10 +180,12 @@ An enabled rehearsal must start strictly before its service. Same-day rehearsals
 
 ### Theme-aware logo
 
-The shared logo uses transparent SVG artwork: navy on light surfaces and ivory on
-dark surfaces. The sidebar/login show the full lockup; the small header uses the
-tower alone. Print/QR exports use the navy SVG, and phone icons use an opaque
-navy background. Source geometry is in `scripts/generate-brand-assets.mjs`.
+The official church mark is shown in the official blue on light surfaces and in white
+on dark ones, extracted from the original artwork without redrawing it. Small placements
+use the tower alone, and the sidebar and dashboard add the "KDEC Worship" wordmark
+beside it. Icons, favicons, offline, QR and PDF assets are generated from
+`src/assets/kdec-logo.jpg` by `scripts/generate-official-brand-assets.py`; see
+[BRANDING.md](BRANDING.md).
 
 ## Web Push notifications
 

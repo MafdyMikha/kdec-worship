@@ -29,8 +29,8 @@ For an existing project:
 
 12. Run `MIGRATION_attendance_custom_events.sql` for the current custom events, attendance policies, QR lifecycle and safe history.
 13. If using web push, follow `WEB-PUSH.md` and apply `MIGRATION_web_push.sql`.
-14. Apply `MIGRATION_ministry_insights.sql`, then deploy the matching frontend.
-15. Apply `MIGRATION_function_grants_lockdown.sql` after every other upgrade. It is rerunnable and removes signed-out access to privileged database functions. Supabase grants new `public` functions to `anon` and `authenticated` by default, so a `revoke ... from public` alone does not close them; this migration revokes those grants, adds a permission check to the song text writer, and fails if anything stays exposed. It removes the global `PUBLIC` execution default as well as schema-specific grants for the role applying it. Use that same database role for future function migrations; any other function-creating role needs its own equivalent default-privilege lockdown. New client RPCs added later need an explicit `grant execute ... to authenticated`.
+14. Apply `MIGRATION_ministry_insights.sql` last, then deploy the matching frontend.
+15. Then run every file in `supabase/migrations/` in filename order (security hardening; each file is rerunnable). A fresh `supabase-schema-FULL.sql` already includes them. The last of them, `20261206130000_function_grants_lockdown.sql`, also adds a permission check to the song text writer, removes the global `PUBLIC` execution default for the role applying it, and fails if any privileged function stays callable signed out. Use that same database role for future function migrations, and give new client RPCs an explicit `grant execute ... to authenticated`.
 
 If `MIGRATION_security_data_integrity.sql` was already applied before explicit attendance dates and end times were introduced, run `MIGRATION_attendance_session_timing.sql` once. New upgrades do not need the smaller migration because the main migration already includes the same columns and RPC behavior.
 
@@ -71,6 +71,12 @@ In **Authentication → URL Configuration**:
 - set the Site URL to the deployed application origin;
 - add the local development origin while testing;
 - allow the deployed `/reset-password` recovery URL.
+
+In **Authentication → Providers → Email** (or **Authentication → Policies / Password security**, depending on the dashboard version):
+
+- set the minimum password length to **8** (the app enforces the same rule);
+- turn on **leaked password protection** if your plan offers it;
+- keep **Confirm email** on, so invitations are only redeemed by the owner of the invited address.
 
 The hosting provider must rewrite application routes to `index.html`. This repository already supplies the Vercel rewrite in `vercel.json`.
 

@@ -1,0 +1,64 @@
+-- M2: Narrow the attendance QR check-in window.
+--
+-- Before: a day's QR code worked from midnight until 6 hours after the event
+-- ended, so a photo of the code could be sent to someone who was not there.
+-- After: check-in works from 60 minutes before the start until the scheduled
+-- end. Leaders can still open, print, rotate and revoke the code in advance;
+-- only scanning to check in is limited. Check-out is unchanged.
+--
+-- Only the time window changes; every other rule is copied unchanged.
+-- Safe to run more than once.
+
+begin;
+
+CREATE OR REPLACE FUNCTION public.resolve_attendance_code(p_qr_code text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $fn$
+declare s attendance_sessions; q attendance_qr_codes; v_expiry timestamptz; v_opens timestamptz; svc services;
+begin
+ if not public.is_active_member() then raise exception 'Active membership is required' using errcode='42501'; end if;
+ select * into q from attendance_qr_codes where token=btrim(p_qr_code);
+ if not found then raise exception 'This attendance code has been revoked or is invalid.'; end if;
+ select * into strict s from attendance_sessions where id=q.session_id;
+ if not s.active then raise exception 'This attendance session is closed.'; end if;
+ if q.revoked then raise exception 'This attendance code has been revoked or is invalid.'; end if;
+ if s.service_id is not null then
+ select * into svc from services where id=s.service_id;
+ if svc.id is null or svc.status='cancelled' or svc.archived_at is not null or svc.published_at is null or not svc.attendance_enabled then raise exception 'Publish and enable attendance for this event first.'; end if;
+ end if;
+ if not attendance_occurrence_valid(s,q.occurrence_date) then raise exception 'This code is not valid for this occurrence.'; end if;
+ -- Check-in opens 60 minutes before the start and closes at the scheduled end.
+ v_opens:=((q.occurrence_date+coalesce(s.session_time,time '00:00')) at time zone 'Africa/Cairo')-interval '60 minutes';
+ v_expiry:=least(s.expires_at,(q.occurrence_date+(s.session_end_date-s.session_date)+s.end_time) at time zone 'Africa/Cairo');
+ if clock_timestamp()<v_opens or clock_timestamp()>=v_expiry then raise exception 'This attendance code is not active yet or has expired.'; end if;
+ return (to_jsonb(s)-'qr_code')||jsonb_build_object('qr_code',q.token,'occurrence_date',q.occurrence_date,'session_date',q.occurrence_date,'session_end_date',q.occurrence_date+(s.session_end_date-s.session_date),'opens_at',v_opens,'expires_at',v_expiry,'service_title',svc.title,'service_date',svc.date,'service_time',svc.time);
+end$fn$;
+
+CREATE OR REPLACE FUNCTION public.manage_attendance_qr(p_session uuid, p_date date DEFAULT NULL::date, p_action text DEFAULT 'get'::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $fn$
+declare s attendance_sessions; q attendance_qr_codes; day date; v_expiry timestamptz;
+begin
+ if not public.is_active_member() or not(public.has_permission('services.edit') or public.has_permission('reports.view')) then raise exception 'Attendance management permission required' using errcode='42501'; end if;
+ if p_action not in ('get','rotate','revoke','close') then raise exception 'Invalid QR action'; end if;
+ select * into strict s from attendance_sessions where id=p_session for update;
+ if p_action='close' then update attendance_sessions set active=false where id=s.id; update attendance_qr_codes set revoked=true,updated_at=clock_timestamp() where session_id=s.id; return jsonb_build_object('closed',true); end if;
+ if not s.active then raise exception 'This attendance session is closed.'; end if;
+ day:=coalesce(p_date,s.session_date);
+ if not attendance_occurrence_valid(s,day) then raise exception 'This code is not valid for this occurrence.'; end if;
+ v_expiry:=least(s.expires_at,(day+(s.session_end_date-s.session_date)+s.end_time) at time zone 'Africa/Cairo');
+ if v_expiry<=clock_timestamp() then raise exception 'This attendance code is not active yet or has expired.'; end if;
+ insert into attendance_qr_codes(session_id,occurrence_date) values(s.id,day) on conflict do nothing;
+ if p_action='rotate' then update attendance_qr_codes set token=encode(uuid_send(gen_random_uuid())||uuid_send(gen_random_uuid()),'hex'),revoked=false,version=version+1,updated_at=clock_timestamp() where session_id=s.id and occurrence_date=day; end if;
+ if p_action='revoke' then update attendance_qr_codes set revoked=true,updated_at=clock_timestamp() where session_id=s.id and occurrence_date=day; end if;
+ select * into q from attendance_qr_codes where session_id=s.id and occurrence_date=day;
+ return jsonb_build_object('qr_code',q.token,'occurrence_date',day,'revoked',q.revoked,'version',q.version,'expires_at',v_expiry);
+end$fn$;
+
+commit;

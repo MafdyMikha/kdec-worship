@@ -11,21 +11,15 @@ This extends the existing manifest and `/sw.js`; there is one PWA setup.
 | Scope | `/` |
 | Launch route | `/schedule` |
 | Display | `standalone` |
-| Launch background | Opaque branded navy, `#101923` |
+| Launch background | Dobara blue `#075f8f`, matching the icon tile; theme colour `#075f8f` |
 | Icons | 192×192 and 512×512 PNG; separate 512×512 maskable PNG; 180×180 Apple touch PNG |
-| Artwork | Clean transparent `/brand/kdec-clean-lockup.svg`, matching the navy/ivory website identity |
+| Artwork | Official Kasr El Dobara mark in white on a Dobara-blue tile |
 
-The clean tower and stacked wordmark are scalable SVG paths based on the selected
-navy/ivory logo direction. Website symbols inherit the active theme: navy
-`#294d62` on light surfaces and ivory `#f6f5f1` on dark surfaces. The compact header
-and collapsed sidebar use the tower alone, while the expanded sidebar and auth
-screens use the full wordmark. There is no photograph or rectangular background.
-
-Phone icons now use the complete tower + KDEC Worship lockup in ivory on opaque navy, with safe padding and no
-pre-rounded corners. Their background stays opaque on both light and dark phone
-wallpapers. Regenerate the SVGs with `node scripts/generate-brand-assets.mjs`; on
-macOS, regenerate SVGs and PNG icons with `sh scripts/generate-app-icons.sh`.
-The older raster originals remain in `public/brand` as source references.
+All icons are generated from the official logo, `src/assets/kdec-logo.jpg`, by
+`python3 scripts/generate-official-brand-assets.py`. The mark's own pixels are extracted
+and shown in white on an opaque Dobara-blue tile; its geometry is never redrawn. The
+favicon uses the tower alone so it stays legible at tab size. The maskable icon keeps
+the whole mark inside the 80% safe zone. See `BRANDING.md`.
 
 The application does not show install buttons on the login page, page content,
 Settings, or user menu. Installation remains available through supported browsers'
@@ -51,10 +45,10 @@ Appearance & readability → Reduce transparency.
    headers from `vercel.json`. `/sw.js` must have root scope and must not be
    served with an immutable cache policy.
 5. On the deployed origin, check these URLs in a browser or with `curl -I`:
-   `/schedule`, `/manifest.webmanifest?v=pwa4`, `/sw.js`, `/offline.html`,
-   `/offline.css`, `/offline-retry.js`, `/icons/kdec-worship-v5-192.png`,
-   `/icons/kdec-worship-v5-512.png`, `/icons/kdec-worship-v5-maskable-512.png`, and
-   `/icons/kdec-worship-v5-apple-180.png`. Expect 200 responses and the actual file content;
+   `/schedule`, `/manifest.webmanifest?v=pwa6`, `/sw.js`, `/offline.html`,
+   `/offline.css`, `/offline-retry.js`, `/icons/kdec-official-v7-192.png`,
+   `/icons/kdec-official-v7-512.png`, `/icons/kdec-official-v7-maskable-512.png`, and
+   `/icons/kdec-official-v7-apple-180.png`. Expect 200 responses and the actual file content;
    an HTML response for a manifest, worker, stylesheet, script or icon is a hosting
    error. The worker and manifest need revalidation, while icons are PNG images.
 6. In Chrome DevTools → Application, inspect Manifest and Service Workers. Check
@@ -102,9 +96,8 @@ session revocation and browser storage eviction can require a new sign-in.
 
 ## Refresh an older installed icon
 
-The previous install icon used only the tower. The current icons include the
-complete KDEC Worship wordmark and use fresh `/icons/kdec-worship-v5-*.png`
-filenames in the manifest, Apple touch metadata and installation preview. The
+Earlier install icons used redrawn artwork. The current icons use the official
+church mark and fresh `/icons/kdec-official-v7-*.png` filenames in the manifest, Apple touch metadata and installation preview. The
 manifest URL, ID and launch route are unchanged. Legacy icon files are also
 regenerated for older links. A service-worker refresh does not itself replace an
 OS launcher icon; do not clear authentication storage to force an icon update.
@@ -129,7 +122,7 @@ browser storage merely to refresh the icon.
 ## Offline behavior and privacy
 
 The worker caches exactly four public files: `/offline.html`, `/offline.css`,
-`/offline-retry.js`, and `/brand/kdec-clean-symbols.svg`. Installation fetches them
+`/offline-retry.js`, and `/brand/kdec-official-mark-160.png`. Installation fetches them
 without credentials and bypasses stale HTTP cache entries. Only old
 `kdec-offline-*` cache versions are removed on activation.
 

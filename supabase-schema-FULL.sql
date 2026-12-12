@@ -6196,7 +6196,306 @@ notify pgrst, 'reload schema';
 commit;
 -- END ministry insights feature schema
 
--- BEGIN function grants lockdown (mirrors MIGRATION_function_grants_lockdown.sql)
+-- BEGIN security hardening migrations (supabase/migrations)
+-- Mirrors each file in supabase/migrations so a fresh project gets the same result.
+
+-- >>> 20261206120100_invitations_rpc_only.sql
+-- H2: Invitations may only be created, cancelled or renewed through the
+-- admin_create_invitation / admin_cancel_invitation / admin_renew_invitation
+-- functions. Those functions enforce "only a Super Admin can invite an Admin",
+-- validate the email and roles, and fix the 7-day expiry.
+--
+-- Before this migration the table policy was FOR ALL, so anyone holding
+-- invitations.manage could insert or edit rows directly and mint an
+-- Admin-level invitation with any code and any expiry.
+--
+-- Safe to run more than once. No visible change: the app already writes only
+-- through the functions above and reads with a plain SELECT.
+
+begin;
+
+drop policy if exists "Authorized users can manage invitations" on public.invitations;
+drop policy if exists "Authorized users can read invitations" on public.invitations;
+create policy "Authorized users can read invitations" on public.invitations
+  for select to authenticated
+  using (public.has_permission('invitations.manage'));
+
+revoke insert, update, delete, truncate on public.invitations from anon, authenticated;
+revoke insert, update, delete, truncate on public.invitation_worship_roles from anon, authenticated;
+
+-- New invitation codes must be long random hex (the app sends 32 hex chars,
+-- 128 bits). Checked on INSERT only so existing invitations keep working.
+create or replace function public.guard_invitation_code_strength()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  if new.code is null or new.code !~ '^[0-9A-Fa-f]{32,128}$' then
+    raise exception 'Invitation codes must be at least 32 random hex characters' using errcode = '22023';
+  end if;
+  return new;
+end $$;
+revoke all on function public.guard_invitation_code_strength() from public, anon, authenticated;
+
+drop trigger if exists guard_invitation_code_strength on public.invitations;
+create trigger guard_invitation_code_strength
+  before insert on public.invitations
+  for each row execute function public.guard_invitation_code_strength();
+
+commit;
+
+-- >>> 20261206120200_restrict_function_execute.sql
+-- H1 (revised) / M1: Signed-out visitors could call almost every app function,
+-- and any signed-in member could call internal helpers directly, for example
+-- log_admin_action, which writes forged entries into the admin audit log.
+--
+-- Cause: earlier migrations ran "revoke ... from public", but on Supabase the
+-- anon role also has its own explicit EXECUTE grant on new functions.
+--
+-- This migration:
+--   1. removes EXECUTE from PUBLIC and anon on every function in the public
+--      schema, except validate_invitation (the sign-up page needs it).
+--      Signed-in (authenticated) and service_role access is kept exactly as
+--      it was, so the app and the push Edge Function keep working;
+--   2. removes EXECUTE from authenticated on four internal helpers that are
+--      only ever called from inside other (security definer) functions;
+--   3. stops future functions from being callable by PUBLIC/anon by default.
+-- Functions that belong to extensions (pgcrypto etc.) are left alone.
+-- Safe to run more than once.
+
+begin;
+
+do $$
+declare
+  f record;
+  keep_authenticated boolean;
+  keep_service boolean;
+begin
+  for f in
+    select p.oid, p.oid::regprocedure as signature
+      from pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and p.proname <> 'validate_invitation'
+       and not exists (
+         select 1 from pg_depend d
+          where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e'
+       )
+  loop
+    keep_authenticated := has_function_privilege('authenticated', f.oid, 'execute');
+    keep_service := has_function_privilege('service_role', f.oid, 'execute');
+    execute format('revoke execute on function %s from public, anon', f.signature);
+    if keep_authenticated then execute format('grant execute on function %s to authenticated', f.signature); end if;
+    if keep_service then execute format('grant execute on function %s to service_role', f.signature); end if;
+  end loop;
+end $$;
+
+revoke execute on function
+  public.log_admin_action(text, text, text, jsonb, jsonb, jsonb),
+  public.refresh_profile_role_snapshot(uuid),
+  public.refresh_invitation_role_snapshot(uuid),
+  public.refresh_song_usage(uuid[])
+from authenticated;
+
+-- The sign-up page checks an invitation before the account exists.
+grant execute on function public.validate_invitation(text, text) to anon, authenticated;
+
+-- New functions: not executable by PUBLIC/anon unless a migration grants it.
+alter default privileges revoke execute on functions from public;
+alter default privileges in schema public revoke execute on functions from public, anon;
+
+commit;
+
+-- >>> 20261206120300_attendance_qr_window.sql
+-- M2: Narrow the attendance QR check-in window.
+--
+-- Before: a day's QR code worked from midnight until 6 hours after the event
+-- ended, so a photo of the code could be sent to someone who was not there.
+-- After: check-in works from 60 minutes before the start until the scheduled
+-- end. Leaders can still open, print, rotate and revoke the code in advance;
+-- only scanning to check in is limited. Check-out is unchanged.
+--
+-- Only the time window changes; every other rule is copied unchanged.
+-- Safe to run more than once.
+
+begin;
+
+CREATE OR REPLACE FUNCTION public.resolve_attendance_code(p_qr_code text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $fn$
+declare s attendance_sessions; q attendance_qr_codes; v_expiry timestamptz; v_opens timestamptz; svc services;
+begin
+ if not public.is_active_member() then raise exception 'Active membership is required' using errcode='42501'; end if;
+ select * into q from attendance_qr_codes where token=btrim(p_qr_code);
+ if not found then raise exception 'This attendance code has been revoked or is invalid.'; end if;
+ select * into strict s from attendance_sessions where id=q.session_id;
+ if not s.active then raise exception 'This attendance session is closed.'; end if;
+ if q.revoked then raise exception 'This attendance code has been revoked or is invalid.'; end if;
+ if s.service_id is not null then
+ select * into svc from services where id=s.service_id;
+ if svc.id is null or svc.status='cancelled' or svc.archived_at is not null or svc.published_at is null or not svc.attendance_enabled then raise exception 'Publish and enable attendance for this event first.'; end if;
+ end if;
+ if not attendance_occurrence_valid(s,q.occurrence_date) then raise exception 'This code is not valid for this occurrence.'; end if;
+ -- Check-in opens 60 minutes before the start and closes at the scheduled end.
+ v_opens:=((q.occurrence_date+coalesce(s.session_time,time '00:00')) at time zone 'Africa/Cairo')-interval '60 minutes';
+ v_expiry:=least(s.expires_at,(q.occurrence_date+(s.session_end_date-s.session_date)+s.end_time) at time zone 'Africa/Cairo');
+ if clock_timestamp()<v_opens or clock_timestamp()>=v_expiry then raise exception 'This attendance code is not active yet or has expired.'; end if;
+ return (to_jsonb(s)-'qr_code')||jsonb_build_object('qr_code',q.token,'occurrence_date',q.occurrence_date,'session_date',q.occurrence_date,'session_end_date',q.occurrence_date+(s.session_end_date-s.session_date),'opens_at',v_opens,'expires_at',v_expiry,'service_title',svc.title,'service_date',svc.date,'service_time',svc.time);
+end$fn$;
+
+CREATE OR REPLACE FUNCTION public.manage_attendance_qr(p_session uuid, p_date date DEFAULT NULL::date, p_action text DEFAULT 'get'::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $fn$
+declare s attendance_sessions; q attendance_qr_codes; day date; v_expiry timestamptz;
+begin
+ if not public.is_active_member() or not(public.has_permission('services.edit') or public.has_permission('reports.view')) then raise exception 'Attendance management permission required' using errcode='42501'; end if;
+ if p_action not in ('get','rotate','revoke','close') then raise exception 'Invalid QR action'; end if;
+ select * into strict s from attendance_sessions where id=p_session for update;
+ if p_action='close' then update attendance_sessions set active=false where id=s.id; update attendance_qr_codes set revoked=true,updated_at=clock_timestamp() where session_id=s.id; return jsonb_build_object('closed',true); end if;
+ if not s.active then raise exception 'This attendance session is closed.'; end if;
+ day:=coalesce(p_date,s.session_date);
+ if not attendance_occurrence_valid(s,day) then raise exception 'This code is not valid for this occurrence.'; end if;
+ v_expiry:=least(s.expires_at,(day+(s.session_end_date-s.session_date)+s.end_time) at time zone 'Africa/Cairo');
+ if v_expiry<=clock_timestamp() then raise exception 'This attendance code is not active yet or has expired.'; end if;
+ insert into attendance_qr_codes(session_id,occurrence_date) values(s.id,day) on conflict do nothing;
+ if p_action='rotate' then update attendance_qr_codes set token=encode(uuid_send(gen_random_uuid())||uuid_send(gen_random_uuid()),'hex'),revoked=false,version=version+1,updated_at=clock_timestamp() where session_id=s.id and occurrence_date=day; end if;
+ if p_action='revoke' then update attendance_qr_codes set revoked=true,updated_at=clock_timestamp() where session_id=s.id and occurrence_date=day; end if;
+ select * into q from attendance_qr_codes where session_id=s.id and occurrence_date=day;
+ return jsonb_build_object('qr_code',q.token,'occurrence_date',day,'revoked',q.revoked,'version',q.version,'expires_at',v_expiry);
+end$fn$;
+
+commit;
+
+-- >>> 20261206120400_text_input_limits.sql
+-- M6: Database-side limits on user-entered text.
+--
+-- The forms limit input, but someone calling the database directly could save
+-- megabytes of text or junk in a phone number. These triggers reject values
+-- that are too long, and phone numbers with characters other than digits,
+-- spaces, + - ( ) and dots (Arabic digits are allowed).
+--
+-- Each value is checked only when it is inserted or changed, so existing rows
+-- never block an unrelated edit. Limits (characters):
+--   announcements: title 200, content 10000
+--   events:        title/title_ar 200, description/description_ar 10000, location 300
+--   profiles:      name 120, phone/whatsapp 32, notes 2000
+-- Safe to run more than once.
+
+begin;
+
+create or replace function public.check_text_limit(p_value text, p_old text, p_is_insert boolean, p_max integer, p_label text)
+returns void language plpgsql immutable set search_path = public, pg_temp as $$
+begin
+  if p_value is not null and (p_is_insert or p_value is distinct from p_old) and char_length(p_value) > p_max then
+    raise exception '% must be % characters or fewer', p_label, p_max using errcode = '22001';
+  end if;
+end $$;
+
+create or replace function public.guard_announcement_text()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+declare ins boolean := tg_op = 'INSERT';
+begin
+  perform public.check_text_limit(new.title, case when ins then null else old.title end, ins, 200, 'Title');
+  perform public.check_text_limit(new.content, case when ins then null else old.content end, ins, 10000, 'Message');
+  return new;
+end $$;
+
+create or replace function public.guard_event_text()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+declare ins boolean := tg_op = 'INSERT';
+begin
+  perform public.check_text_limit(new.title, case when ins then null else old.title end, ins, 200, 'Title');
+  perform public.check_text_limit(new.title_ar, case when ins then null else old.title_ar end, ins, 200, 'Arabic title');
+  perform public.check_text_limit(new.description, case when ins then null else old.description end, ins, 10000, 'Description');
+  perform public.check_text_limit(new.description_ar, case when ins then null else old.description_ar end, ins, 10000, 'Arabic description');
+  perform public.check_text_limit(new.location, case when ins then null else old.location end, ins, 300, 'Location');
+  return new;
+end $$;
+
+create or replace function public.guard_profile_text()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+declare ins boolean := tg_op = 'INSERT';
+begin
+  perform public.check_text_limit(new.name, case when ins then null else old.name end, ins, 120, 'Name');
+  perform public.check_text_limit(new.phone, case when ins then null else old.phone end, ins, 32, 'Phone');
+  perform public.check_text_limit(new.whatsapp, case when ins then null else old.whatsapp end, ins, 32, 'WhatsApp number');
+  perform public.check_text_limit(new.notes, case when ins then null else old.notes end, ins, 2000, 'Notes');
+  if (ins or new.phone is distinct from old.phone) and coalesce(new.phone, '') !~ '^[-0-9٠-٩۰-۹+() .]*$' then
+    raise exception 'Phone may contain only digits, spaces and + - ( ) .' using errcode = '22023';
+  end if;
+  if (ins or new.whatsapp is distinct from old.whatsapp) and coalesce(new.whatsapp, '') !~ '^[-0-9٠-٩۰-۹+() .]*$' then
+    raise exception 'WhatsApp number may contain only digits, spaces and + - ( ) .' using errcode = '22023';
+  end if;
+  return new;
+end $$;
+
+revoke all on function public.check_text_limit(text, text, boolean, integer, text),
+  public.guard_announcement_text(), public.guard_event_text(), public.guard_profile_text()
+  from public, anon, authenticated;
+-- The triggers run with the editor's rights and call this pure helper.
+grant execute on function public.check_text_limit(text, text, boolean, integer, text) to authenticated, service_role;
+
+drop trigger if exists guard_announcement_text on public.announcements;
+create trigger guard_announcement_text before insert or update on public.announcements
+  for each row execute function public.guard_announcement_text();
+
+drop trigger if exists guard_event_text on public.events;
+create trigger guard_event_text before insert or update on public.events
+  for each row execute function public.guard_event_text();
+
+drop trigger if exists guard_profile_text on public.profiles;
+create trigger guard_profile_text before insert or update on public.profiles
+  for each row execute function public.guard_profile_text();
+
+commit;
+
+-- >>> 20261206120500_profile_identity_guards.sql
+-- L5 / L8: Close two small gaps on public.profiles.
+--
+-- L5: A member could change the contact email on their own profile row from the
+--     browser console (the app shows it read-only). The login email is not
+--     affected, but the shown/contact email could be made to differ from it.
+-- L8: Privileged fields (access level, admin flag, role, status...) were
+--     protected on UPDATE only. Direct INSERTs from the browser could set them
+--     if a login ever existed without a profile.
+--
+-- Accounts are created by the sign-up trigger and edited by admin_update_user;
+-- both keep working. The app never writes these fields directly.
+-- Safe to run more than once.
+
+begin;
+
+create or replace function public.protect_profile_identity()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  -- Database-side workflows (sign-up trigger, SQL editor, service role) have no
+  -- browser user; the admin workflow sets app.admin_user_update for its update.
+  if auth.uid() is null or coalesce(current_setting('app.admin_user_update', true), '') = '1' then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and new.email is distinct from old.email then
+    raise exception 'The account email cannot be changed here' using errcode = '42501';
+  end if;
+  if tg_op = 'INSERT' and (
+    coalesce(new.access_level, 'member') <> 'member' or coalesce(new.is_admin, false)
+    or coalesce(new.status, 'inactive') <> 'inactive'
+  ) then
+    raise exception 'New profiles must start as inactive members' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+revoke all on function public.protect_profile_identity() from public, anon, authenticated;
+
+drop trigger if exists protect_profile_identity on public.profiles;
+create trigger protect_profile_identity before insert or update on public.profiles
+  for each row execute function public.protect_profile_identity();
+
+commit;
+-- END security hardening migrations
+-- BEGIN function grants lockdown (mirrors supabase/migrations/20261206130000_function_grants_lockdown.sql)
 begin;
 -- 2. Internal helpers are only called from other SECURITY DEFINER functions
 --    (which run as the owner), never directly by the client.

@@ -7,11 +7,11 @@ grant execute on function pg_temp.check_true(boolean,text),pg_temp.sqlstate_of(t
 select set_config('app.admin_user_update','1',true);
 alter table auth.users disable trigger on_auth_user_created;
 insert into auth.users(id,email) values
- ('00000000-0000-0000-0000-0000000000a1','grants-admin@example.invalid'),
- ('00000000-0000-0000-0000-0000000000a2','grants-member@example.invalid');
+ ('00000000-0000-0000-0000-00000000f9a1','grants-admin@example.invalid'),
+ ('00000000-0000-0000-0000-00000000f9a2','grants-member@example.invalid');
 insert into public.profiles(id,email,name,status,access_level) values
- ('00000000-0000-0000-0000-0000000000a1','grants-admin@example.invalid','Admin','active','super_admin'),
- ('00000000-0000-0000-0000-0000000000a2','grants-member@example.invalid','Member','active','member');
+ ('00000000-0000-0000-0000-00000000f9a1','grants-admin@example.invalid','Admin','active','super_admin'),
+ ('00000000-0000-0000-0000-00000000f9a2','grants-member@example.invalid','Member','active','member');
 
 -- No SECURITY DEFINER function except the invitation check is reachable signed out.
 select pg_temp.check_true(not exists(
@@ -25,14 +25,14 @@ select pg_temp.check_true(has_function_privilege('authenticated','public.save_so
 
 -- A song manager still saves lyrics and chords through the public RPC.
 set local role authenticated;
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000a1',true);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000f9a1',true);
 select set_config('app.grants_song',public.save_song_library_entry(null,'Grants song','','','G',72,'4/4','en','{}','{}','','','Line one','[]'::jsonb,'[G]Line one')::text,true);
 reset role;
 select pg_temp.check_true((select content='Line one' from public.song_lyrics where song_id=current_setting('app.grants_song')::uuid),'manager saves lyrics through the internal writer');
 
 -- An ordinary member cannot reach the writer directly.
 set local role authenticated;
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000a2',true);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000f9a2',true);
 select pg_temp.check_true(pg_temp.sqlstate_of(format('select public.upsert_song_text_content(%L,''en'',''Overwritten'',null,null,null)',current_setting('app.grants_song')))='42501','member is denied the song text writer');
 select pg_temp.check_true(pg_temp.sqlstate_of('select public.log_admin_action(''forged'',''song'',''x'',null,null,null)')='42501','member is denied direct audit writes');
 reset role;

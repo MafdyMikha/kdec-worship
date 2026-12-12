@@ -7,6 +7,7 @@ import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { hasPermission } from '../lib/permissions.js'
 import { Card, Btn, Badge, Avatar, Modal, Input, Textarea, Select, EmptyState, ConfirmDialog } from '../components/ui'
+import { TEXT_LIMITS } from '../lib/validation.js'
 
 const blank = { title:'', content:'', priority:'normal' }
 
@@ -115,8 +116,8 @@ export default function Announcements() {
           <Btn onClick={handleAdd} disabled={!form.title || !form.content}>{t('post')}</Btn>
         </>}>
         <div className="space-y-4">
-          <Input label={t('title')} required placeholder={isAr ? 'تغيير موعد البروفة' : 'Practice time change'} value={form.title} onChange={e => setForm(f => ({...f,title:e.target.value}))}/>
-          <Textarea label={t('message')} required placeholder={isAr ? 'اكتب الإعلان هنا...' : 'Write your announcement...'} value={form.content} onChange={e => setForm(f => ({...f,content:e.target.value}))} rows={5}/>
+          <Input label={t('title')} required maxLength={TEXT_LIMITS.announcementTitle} placeholder={isAr ? 'تغيير موعد البروفة' : 'Practice time change'} value={form.title} onChange={e => setForm(f => ({...f,title:e.target.value}))}/>
+          <Textarea label={t('message')} required maxLength={TEXT_LIMITS.announcementContent} placeholder={isAr ? 'اكتب الإعلان هنا...' : 'Write your announcement...'} value={form.content} onChange={e => setForm(f => ({...f,content:e.target.value}))} rows={5}/>
           <Select label={t('priority')} value={form.priority} onChange={e => setForm(f => ({...f,priority:e.target.value}))}>
             <option value="low">{isAr?'منخفض':'Low'}</option>
             <option value="normal">{isAr?'عادي':'Normal'}</option>

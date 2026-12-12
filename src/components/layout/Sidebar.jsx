@@ -1,9 +1,10 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Calendar, Music2, Users, MessageSquare, BarChart3, BookOpen, ChevronLeft, ChevronRight, Settings, UserPlus, QrCode,  Home, MessageCircle, ClipboardList, ShieldCog } from 'lucide-react'
+import { LayoutDashboard, Calendar, Music2, Users, MessageSquare, BarChart3, ChevronLeft, ChevronRight, Settings, UserPlus, QrCode,  Home, MessageCircle, ClipboardList, ClipboardCheck, ShieldCog } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../../store/useStore.jsx'
 import { useLang } from '../../lib/i18n.jsx'
 import BrandLogo from '../BrandLogo.jsx'
+import { initialsOf } from '../../lib/initials.js'
 import { Badge } from '../ui'
 import { canAccessAdminControl, canManageWorship, hasPermission, isAdminUser } from '../../lib/permissions.js'
 
@@ -28,7 +29,7 @@ export default function Sidebar({ compactByDefault = false }) {
     { to:homePath,         icon:<LayoutDashboard size={20}/>, key:'dashboard'    },
     { to:'/songs',         icon:<Music2 size={20}/>,          key:'songs'        },
     { to:'/people',        icon:<Users size={20}/>,           key:'people', permission:'users.view' },
-    { to:'/schedule',      icon:<BookOpen size={20}/>,        key:'schedule'     },
+    { to:'/schedule',      icon:<Calendar size={20}/>,        key:'schedule'     },
     { to:'/attendance',    icon:<QrCode size={20}/>,          key:'attendance'   },
     { to:'/requests',      icon:<ClipboardList size={20}/>,   key:'requests'     },
     { to:'/whatsapp',      icon:<WaIcon/>,                    key:'whatsappBulk', permission:'users.view' },
@@ -52,7 +53,7 @@ export default function Sidebar({ compactByDefault = false }) {
 
   const baseNav = isAdmin ? adminNav : isManager ? managerNav : memberNav
   const permissionNav = [
-    { to:'/evaluations', icon:<ClipboardList size={20}/>, key:'evaluations', permission:'evaluations.manage' },
+    { to:'/evaluations', icon:<ClipboardCheck size={20}/>, key:'evaluations', permission:'evaluations.manage' },
     { to:'/people', icon:<Users size={20}/>, key:'people', permission:'users.view' },
     { to:'/whatsapp', icon:<WaIcon/>, key:'whatsappBulk', permission:'users.view' },
     { to:'/reports', icon:<BarChart3 size={20}/>, key:'reports', permission:'reports.view', ownReports:true },
@@ -104,7 +105,7 @@ export default function Sidebar({ compactByDefault = false }) {
       <span ref={markerRef} className="worship-nav-indicator" aria-hidden="true"/>
       {/* Theme-aware clean lockup; tower only in the compact sidebar. */}
       <div className={`worship-sidebar-brand ${collapsed ? 'is-collapsed' : ''}`}>
-        <BrandLogo compact={collapsed} />
+        {collapsed ? <BrandLogo compact sizes="40px" eager/> : <BrandLogo variant="lockup" sizes="48px" eager/>}
         {!collapsed && <p className="worship-brand-caption">
           {isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}
         </p>}
@@ -148,7 +149,7 @@ export default function Sidebar({ compactByDefault = false }) {
       {/* Settings */}
       <div className="px-2 py-3 border-t border-slate-800">
         <NavLink to="/profile" aria-label={t('profile')} className="worship-sidebar-profile flex items-center gap-3 px-3 py-3 rounded-lg">
-          <span className="worship-initials">{currentUser?.name?.slice(0,1) || 'K'}</span>
+          <span className="worship-initials">{initialsOf(currentUser?.name, 'K')}</span>
           {!collapsed && <span className="min-w-0"><span className="block text-sm font-medium truncate" dir="auto">{currentUser?.name}</span><span className="text-xs text-slate-500">{t('profile')}</span></span>}
         </NavLink>
         <NavLink to="/settings"
@@ -166,7 +167,7 @@ export default function Sidebar({ compactByDefault = false }) {
       <button onClick={() => setCollapsed(!collapsed)}
         aria-expanded={!collapsed}
         aria-label={collapsed ? (isAr ? 'توسيع القائمة' : 'Expand sidebar') : (isAr ? 'طي القائمة' : 'Collapse sidebar')}
-        className={`absolute top-20 w-6 h-6 bg-slate-700 border border-slate-600 rounded-full flex items-center justify-center text-slate-300 hover:bg-slate-600 cursor-pointer shadow-lg z-10 transition-all ${isAr ? '-left-3' : '-right-3'}`}>
+        className={`worship-sidebar-toggle absolute top-20 w-6 h-6 flex items-center justify-center cursor-pointer z-10 ${isAr ? '-left-3' : '-right-3'}`}>
         {(collapsed ? isAr : !collapsed) ? <ChevronLeft size={12}/> : <ChevronRight size={12}/>}
       </button>
     </aside>

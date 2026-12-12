@@ -27,7 +27,9 @@ for(const upgrade of [false,true]){
    const {rows}=await db.query(exposedBefore)
    if(!rows[0].exposed)throw new Error('Test setup does not reproduce the exposed-function bug.')
    console.log('PASS upgrade: exposure reproduced before the lockdown')
-   await run('MIGRATION_function_grants_lockdown.sql');await run('MIGRATION_function_grants_lockdown.sql (rerun)',await read('MIGRATION_function_grants_lockdown.sql'))
+   const {readdir}=await import('node:fs/promises')
+   for(const file of (await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(name=>name.endsWith('.sql')&&!name.includes('function_grants_lockdown')).sort())await run(`supabase/migrations/${file}`)
+   await run('supabase/migrations/20261206130000_function_grants_lockdown.sql');await run('supabase/migrations/20261206130000_function_grants_lockdown.sql (rerun)',await read('supabase/migrations/20261206130000_function_grants_lockdown.sql'))
   }else await run('supabase-schema-FULL.sql')
   await run('test/sql/function-grants.sql')
  }finally{await db.close()}

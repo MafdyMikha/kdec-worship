@@ -3,12 +3,14 @@ import { useState } from 'react'
 import { Dumbbell, Plus, Check, X, Clock, MapPin, Edit2, Save, AlertCircle, Trash2, CheckCircle, HelpCircle } from 'lucide-react'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
-import { Card, Btn, Badge, Avatar, Textarea, Input } from '../components/ui'
+import { Card, Btn, Badge, Textarea, Input } from '../components/ui'
 import { format, parseISO } from 'date-fns'
 import { ar as arLocale } from 'date-fns/locale'
+import { MemberAvatar } from './identity/index.jsx'
+import { resolveIdentity } from '../lib/musicalIdentity.js'
 
 export default function PracticeTab({ service, canEdit=false }) {
-  const { people, setPractice, updatePracticeAttendance } = useStore()
+  const { people, setPractice, updatePracticeAttendance, worshipRoles = [] } = useStore()
   const { isAr, t } = useLang()
   const practice = service.practice
   const [editing, setEditing] = useState(canEdit && !practice?.enabled)
@@ -110,7 +112,7 @@ export default function PracticeTab({ service, canEdit=false }) {
                   <div className="flex items-center gap-4 text-sm text-slate-600 flex-wrap">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Clock size={13} className="text-slate-400"/>
-                      {practice.date ? format(parseISO(practice.date), isAr ? 'EEEE، d MMMM' : 'EEE, MMM d', {locale}) : '—'} {isAr ? 'الساعة' : 'at'} {formatClock(practice.time)}
+                      {practice.date ? format(parseISO(practice.date), isAr ? 'EEEE، d MMMM' : 'EEE, MMM d', {locale}) : '—'} {isAr ? 'الساعة' : 'at'} {formatClock(practice.time, isAr)}
                     </span>
                     {practice.location && (
                       <span className="flex items-center gap-1.5">
@@ -152,7 +154,7 @@ export default function PracticeTab({ service, canEdit=false }) {
               {team.map(m=>(
                 <Card key={m.personId} className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <Avatar name={m.person?.name} size="sm"/>
+                    <MemberAvatar person={m.person} identity={resolveIdentity(worshipRoles.find(entry => entry.name === m.role) || m.role)} size="sm"/>
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-slate-800 text-sm">{m.person?.name}</div>
                       <div className="text-xs text-slate-400">{m.role}</div>
