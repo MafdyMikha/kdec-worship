@@ -1,7 +1,7 @@
 /* Public offline help only. Never cache app HTML, bundles, auth callbacks,
    Supabase requests, calendar data, notifications or private documents. */
-const CACHE='kdec-offline-v4'
-const PUBLIC_ASSETS=['/offline.html','/offline-retry.js','/offline.css','/brand/kdec-clean-symbols.svg']
+const CACHE='kdec-offline-v5'
+const PUBLIC_ASSETS=['/offline.html','/offline-retry.js','/offline.css','/brand/kdec-official-mark-160.png']
 self.addEventListener('install',event=>{
   // Let the user choose when to activate an update; never force a form reload.
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PUBLIC_ASSETS.map(path=>new Request(path,{cache:'reload',credentials:'omit'})))))
@@ -54,7 +54,7 @@ self.addEventListener('push',event=>{
     // Fixed title and bounded generic body. No external icons, actions or URLs.
     await self.registration.showNotification('KDEC Worship',{
       body:typeof payload.body==='string'?payload.body.slice(0,240):(payload.lang==='ar'?'افتح KDEC Worship للاطلاع على التحديث.':'Open KDEC Worship for an update.'),
-      icon:'/icons/kdec-worship-v5-192.png',badge:'/icons/kdec-worship-v5-192.png',
+      icon:'/icons/kdec-official-v7-192.png',badge:'/icons/kdec-official-v7-192.png',
       lang:payload.lang==='ar'?'ar':'en',dir:payload.lang==='ar'?'rtl':'ltr',
       tag:typeof payload.tag==='string'?payload.tag.slice(0,100):'kdec-update',
       data:{url:pushPath(payload.url),binding:payload.binding},

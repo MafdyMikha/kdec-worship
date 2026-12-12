@@ -29,7 +29,7 @@ export default function ScheduleAssignments({service}) {
       return <Card key={service.id} className="p-5 space-y-3">
         <h3 className="font-semibold">{isAr?'الفريق المكلف':'Assigned team'}</h3>
         {service.declinedPersonIds?.includes(currentUser.id)&&<p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-800">{isAr?'تم تسجيل اعتذارك عن هذا التكليف.':'Your decline has been recorded for this event.'}</p>}
-        {service.practice?.enabled&&<p className="text-sm">{isAr?'البروفة':'Rehearsal'}: <bdi>{service.practice.date} · {formatClock(service.practice.time)}</bdi> · {service.practice.location}</p>}
+        {service.practice?.enabled&&<p className="text-sm">{isAr?'البروفة':'Rehearsal'}: <bdi>{service.practice.date} · {formatClock(service.practice.time, isAr)}</bdi> · {service.practice.location}</p>}
         {leader&&leader.state!=='confirmed'&&<p className="text-amber-700">{leader.state==='vacant'?(isAr?'بانتظار اختيار قائد تسبيح بواسطة المسؤول الأعلى':'Awaiting Super Admin selection of a Worship Leader'):(isAr?'بانتظار تأكيد قائد التسبيح؛ موافقات البدلاء متوقفة':'Awaiting Worship Leader confirmation; replacement approvals are paused')}</p>}
         {slots.some(slot=>slot.state==='vacant')&&!leader&&<p className="text-amber-700">{isAr?'لا يوجد قائد تسبيح لاعتماد بديل. سيظل المكان شاغراً دون إشعار أي بديل.':'No Worship Leader is assigned to approve replacements. This vacancy remains open without notifying a candidate.'}</p>}
         {!slots.length&&!service.publishedAt&&!service.publishedSchedule&&<p className="text-sm text-slate-500">{isAr?'مسودة الجدول — لم يتم إرسال إشعارات':'Schedule draft — no notifications sent'}</p>}

@@ -34,7 +34,7 @@ npm run build
 npm audit
 ```
 
-Use Node.js 20.19+ or 22.12+. `npm test` must remain independent of a browser and external services. Add focused tests for pure permission, formatting, recurrence, and normalization helpers as those helpers become importable modules.
+Use Node.js 20.19+, 22.12+ or 24.x. `npm test` must remain independent of a browser and external services. Add focused tests for pure permission, formatting, recurrence, and normalization helpers as those helpers become importable modules.
 
 ## Data boundaries
 

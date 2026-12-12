@@ -6,7 +6,7 @@ import { ar as arLocale } from 'date-fns/locale'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { hasPermission } from '../lib/permissions.js'
-import { Card, Btn, Badge, Avatar, Modal, StatCard, Tabs, Input, Select } from '../components/ui'
+import { Card, Btn, Badge, Modal, StatCard, Tabs, Input, Select } from '../components/ui'
 import AttendanceSettingsEditor from '../components/attendance/AttendanceSettingsEditor.jsx'
 import AttendanceQRModal from '../components/attendance/AttendanceQRModal.jsx'
 import ToleranceEditor from '../components/attendance/ToleranceEditor.jsx'
@@ -14,6 +14,7 @@ import { attendanceError, effectiveTolerance, sessionTolerance, CAIRO } from '..
 import { addMinutesToTime, attendanceOccurrenceDate, attendanceTiming, dateKeyInTimezone, validateAttendanceSessionSchedule } from '../lib/attendance.js'
 import { formatAttendanceTime as formatSessionTime, formatAttendanceTimestamp } from '../lib/attendanceReport.js'
 import AttendanceSessionDetails from '../components/attendance/AttendanceSessionDetails.jsx'
+import { MemberAvatar } from '../components/identity/index.jsx'
 
 const SESSION_TYPES = [
   { key:'Service',              icon:'🎵', color:'bg-indigo-100 text-indigo-600'   },
@@ -359,7 +360,7 @@ export default function Attendance() {
                         const recTiming = attendanceTiming(rec, sess, CAIRO, lateMins)
                         return (
                           <div key={rec.id} className="flex items-center gap-3 px-5 py-3">
-                            <Avatar name={p2?.name||'?'} size="sm"/>
+                            <MemberAvatar person={p2} size="sm"/>
                             <div className="flex-1 min-w-0">
                               <div className="text-sm font-medium text-slate-800" dir="auto">{p2?.name}</div>
                               <div className="text-xs text-slate-400">{p2?.role} · {rec.occurrence_date || sess.service?.date || '—'}</div>
@@ -402,7 +403,7 @@ export default function Attendance() {
               const excuses  = excuseCount(p.id)
               return (
                 <div key={p.id} className="flex items-center gap-3 mb-3">
-                  <Avatar name={p.name} size="sm"/>
+                  <MemberAvatar person={p} size="sm"/>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-0.5">
                       <span className="text-sm font-medium text-slate-700 truncate" dir="auto">{p.name}</span>
