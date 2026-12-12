@@ -8,7 +8,7 @@ const psql = process.env.KDEC_TEST_PSQL || 'psql'
 const database = 'kdec_security_check'
 const files = [
   'test/sql/supabase-roles-stub.sql', 'test/sql/auth-stub.sql', 'test/sql/storage-stub.sql',
-  'supabase-schema-FULL.sql', 'test/sql/security-hardening.sql',
+  'supabase-schema-FULL.sql', 'test/sql/security-hardening.sql', 'test/sql/function-grants.sql',
 ]
 const run = (db, args) => execFileSync(psql, ['-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', db, ...args], { stdio: 'inherit' })
 

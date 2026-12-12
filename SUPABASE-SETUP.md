@@ -30,7 +30,7 @@ For an existing project:
 12. Run `MIGRATION_attendance_custom_events.sql` for the current custom events, attendance policies, QR lifecycle and safe history.
 13. If using web push, follow `WEB-PUSH.md` and apply `MIGRATION_web_push.sql`.
 14. Apply `MIGRATION_ministry_insights.sql` last, then deploy the matching frontend.
-15. Then run every file in `supabase/migrations/` in filename order (security hardening; each file is rerunnable). A fresh `supabase-schema-FULL.sql` already includes them.
+15. Then run every file in `supabase/migrations/` in filename order (security hardening; each file is rerunnable). A fresh `supabase-schema-FULL.sql` already includes them. The last of them, `20261206130000_function_grants_lockdown.sql`, also adds a permission check to the song text writer, removes the global `PUBLIC` execution default for the role applying it, and fails if any privileged function stays callable signed out. Use that same database role for future function migrations, and give new client RPCs an explicit `grant execute ... to authenticated`.
 
 If `MIGRATION_security_data_integrity.sql` was already applied before explicit attendance dates and end times were introduced, run `MIGRATION_attendance_session_timing.sql` once. New upgrades do not need the smaller migration because the main migration already includes the same columns and RPC behavior.
 

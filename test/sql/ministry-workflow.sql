@@ -1,6 +1,8 @@
 -- Synthetic accounts in an isolated database only. Never run in Supabase.
 begin;
 create function pg_temp.check_true(ok boolean,message text) returns void language plpgsql as $$begin if not coalesce(ok,false) then raise exception 'ASSERT: %',message;end if;end$$;
+-- Test helpers need explicit access after the function-default lockdown.
+grant execute on function pg_temp.check_true(boolean,text) to anon,authenticated;
 select set_config('app.admin_user_update','1',true);
 alter table auth.users disable trigger on_auth_user_created;
 insert into auth.users(id,email) select ('00000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'ministry-'||i||'@example.invalid' from generate_series(1,8) i;

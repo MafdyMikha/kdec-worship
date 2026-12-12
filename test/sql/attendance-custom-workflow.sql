@@ -1,6 +1,8 @@
 -- Isolated, synthetic identities only. All changes roll back; no real notifications.
 begin;
 create function public.att_assert(ok boolean,message text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'TEST FAILED: %',message; end if;end$$;
+-- Test helpers need explicit access after the function-default lockdown.
+grant execute on function public.att_assert(boolean,text) to anon,authenticated;
 select set_config('app.admin_user_update','1',true);
 alter table auth.users disable trigger on_auth_user_created;
 insert into auth.users(id,email) select ('92000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'attendance-'||i||'@example.invalid' from generate_series(1,5) i;

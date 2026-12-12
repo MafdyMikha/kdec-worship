@@ -4208,6 +4208,11 @@ declare
   v_chart_id uuid;
   v_version integer;
 begin
+  -- Defence in depth: callers check this too, but this writer must never be
+  -- reachable without song-management permission.
+  if auth.uid() is null or not public.has_permission('songs.manage') then
+    raise exception 'You do not have permission to edit song content' using errcode='42501';
+  end if;
   if p_song_id is null or not exists(select 1 from public.songs where id=p_song_id) then
     raise exception 'Song not found' using errcode='P0002';
   end if;
@@ -6490,3 +6495,67 @@ create trigger protect_profile_identity before insert or update on public.profil
 
 commit;
 -- END security hardening migrations
+-- BEGIN function grants lockdown (mirrors supabase/migrations/20261206130000_function_grants_lockdown.sql)
+begin;
+-- 2. Internal helpers are only called from other SECURITY DEFINER functions
+--    (which run as the owner), never directly by the client.
+revoke all on function public.upsert_song_text_content(uuid,text,text,jsonb,text,text) from public, anon, authenticated;
+revoke all on function public.log_admin_action(text,text,text,jsonb,jsonb,jsonb) from public, anon, authenticated;
+revoke all on function public.refresh_song_usage(uuid[]) from public, anon, authenticated;
+revoke all on function public.refresh_profile_role_snapshot(uuid) from public, anon, authenticated;
+revoke all on function public.refresh_invitation_role_snapshot(uuid) from public, anon, authenticated;
+
+-- 3. Signed-out visitors may call only the invitation check. Every other
+--    SECURITY DEFINER function in public loses its anon grant; member RPCs keep
+--    their authenticated grant.
+do $$
+declare f regprocedure;
+begin
+  for f in
+    select p.oid::regprocedure
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.prosecdef
+       and p.proname <> 'validate_invitation'
+  loop
+    -- Keep member access explicit before dropping the PUBLIC grant it may rely on.
+    if has_function_privilege('authenticated', f, 'execute') then
+      execute format('grant execute on function %s to authenticated', f);
+    end if;
+    execute format('revoke execute on function %s from public, anon', f);
+  end loop;
+end $$;
+
+-- 4. Stop future functions from being granted to clients by default for the
+--    role running this migration. PostgreSQL's built-in PUBLIC EXECUTE grant is
+--    global: a per-schema REVOKE cannot subtract it. Remove global defaults,
+--    then remove any additional public-schema grants (including Supabase's).
+--    Run later function migrations as this same role; other creating roles need
+--    their own default-privilege lockdown. New client RPCs need explicit grants.
+alter default privileges revoke execute on functions from public, anon, authenticated;
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
+
+-- 5. Self-check: fail the whole migration if anything is still exposed.
+do $$
+declare v_exposed text;
+begin
+  select string_agg(p.oid::regprocedure::text, ', ') into v_exposed
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.prosecdef
+     and p.proname <> 'validate_invitation'
+     and has_function_privilege('anon', p.oid, 'execute');
+  if v_exposed is not null then
+    raise exception 'SECURITY DEFINER functions still executable by anon: %', v_exposed;
+  end if;
+  select string_agg(p.oid::regprocedure::text, ', ') into v_exposed
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public'
+     and p.proname in ('upsert_song_text_content','log_admin_action','refresh_song_usage','refresh_profile_role_snapshot','refresh_invitation_role_snapshot')
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if v_exposed is not null then
+    raise exception 'Internal helpers still executable by authenticated: %', v_exposed;
+  end if;
+end $$;
+
+notify pgrst, 'reload schema';
+commit;
+-- END function grants lockdown
