@@ -48,7 +48,7 @@ export default function Invitations() {
   const handleWhatsApp = (inv) => {
     const msg   = buildInvitationMsg(inv.code, senderName)
     const url   = buildWhatsAppUrl(inv.phone, msg)
-    window.open(url,'_blank')
+    window.open(url,'_blank','noopener,noreferrer')
   }
 
   const handleEmail = (inv) => {
