@@ -4,6 +4,7 @@ import { identityForPerson, identityInfo, identityLabel, roleDisplayName } from 
 import { iconIntensity, useInView, useMotion } from '../../motion'
 import { useLang } from '../../lib/i18n.jsx'
 import { safeAvatarUrl } from '../../lib/avatarUrl.js'
+import { initialsOf } from '../../lib/initials.js'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
 import './identity.css'
@@ -44,8 +45,6 @@ export function IdentityBadge({ identity, roleName, intensity = 'static', size =
     {showLabel && <span className="mi-badge-label" dir="auto">{label}</span>}
   </span>
 }
-
-const initialsOf = name => String(name || '?').trim().split(/\s+/).map(word => Array.from(word)[0] || '').slice(0, 2).join('').toUpperCase() || '?'
 
 /** Profile picture (or initials) with the member's primary identity chip. */
 export function MemberAvatar({ person, worshipRoles, identity, size = 'md', intensity = 'static', showIdentity = true, className = '' }) {

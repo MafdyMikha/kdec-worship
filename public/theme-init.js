@@ -3,6 +3,8 @@ try {
   const dark = saved === 'dark'
   document.documentElement.classList.toggle('dark', dark)
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+  // The browser bar follows the app's own theme, not the phone's system setting.
+  document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', dark ? '#161d22' : '#ffffff'))
 } catch {
   document.documentElement.classList.remove('dark')
   document.documentElement.style.colorScheme = 'light'

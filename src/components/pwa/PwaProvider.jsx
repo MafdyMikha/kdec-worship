@@ -7,7 +7,7 @@ export function PwaProvider({children}) {
   const [controller]=useState(()=>createPwaController(window,{registerWorker:import.meta.env.PROD}))
   useEffect(()=>{controller.start();return()=>controller.destroy()},[controller])
   useEffect(()=>{
-    const update=()=>{document.querySelector('meta[name="theme-color"]')?.setAttribute('content',document.documentElement.classList.contains('dark')?'#161d22':'#ffffff')}
+    const update=()=>{const color=document.documentElement.classList.contains('dark')?'#161d22':'#ffffff';document.querySelectorAll('meta[name="theme-color"]').forEach(meta=>meta.setAttribute('content',color))}
     update()
     const observer=new MutationObserver(update)
     observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']})

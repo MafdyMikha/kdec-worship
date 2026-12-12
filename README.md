@@ -11,7 +11,7 @@ With the current schema/migration applied, attendance, events/RSVPs, organizatio
 
 ## Requirements
 
-- Node.js 22.12+ (20.19+ still builds the app; the Vitest test runner needs 22.12+)
+- Node.js 22.12+ or 24.x (20.19+ still builds the app; the Vitest test runner needs 22.12+). Node 25 and later are not listed in `engines`, so Vercel stays on Node 24 instead of moving to each new major version.
 - npm 10 or newer
 - A Supabase project for persistent or production use
 

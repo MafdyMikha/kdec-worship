@@ -15,6 +15,7 @@ import { eventType, cairoToday } from '../lib/planningCalendar.js'
 import { primaryLeader } from '../lib/ministry.js'
 import { scheduleLabels } from '../lib/quarterlySchedule.js'
 import { hasPermission } from '../lib/permissions.js'
+import { findScrollParent, isScrolledToEnd, pickActiveSection } from '../lib/sectionSpy.js'
 import { formatClock } from '../lib/time.js'
 import Header from '../components/layout/Header.jsx'
 import './dashboard.css'
@@ -243,14 +244,24 @@ export default function Dashboard({ renderAssignmentActions }) {
   const [activeSection, setActiveSection] = useState(null)
   const journeyIds = journey.map(([id]) => id).join(' ')
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return undefined
-    const sections = journeyIds.split(' ').map(id => document.getElementById(id)).filter(Boolean)
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-      if (visible) setActiveSection(visible.target.id)
-    }, { rootMargin: '-25% 0px -65% 0px' })
-    sections.forEach(section => observer.observe(section))
-    return () => observer.disconnect()
+    const ids = journeyIds.split(' ')
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const elements = ids.map(id => document.getElementById(id)).filter(Boolean)
+      if (!elements.length) return
+      const rects = elements.map(element => { const rect = element.getBoundingClientRect(); return { id: element.id, top: rect.top, bottom: rect.bottom } })
+      setActiveSection(pickActiveSection(rects, window.innerHeight, { atEnd: isScrolledToEnd(findScrollParent(elements[0])) }))
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    schedule()
+    document.addEventListener('scroll', schedule, { capture: true, passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      document.removeEventListener('scroll', schedule, { capture: true })
+      window.removeEventListener('resize', schedule)
+    }
   }, [journeyIds])
 
 
@@ -265,7 +276,7 @@ export default function Dashboard({ renderAssignmentActions }) {
           <MemberAvatar person={currentUser} identity={identity.primary.key} size="lg" intensity="subtle"/>
           <div className="dh-words">
             <h1 id="dh-greeting" className="dh-greeting">{copy('Welcome back,', 'أهلاً بعودتك،')} <bdi>{firstName}</bdi></h1>
-            <p className="dh-role"><bdi>{identityLabel(identity.primary.key, isAr)}</bdi>{identity.secondary.length > 0 && <span className="dh-also">{copy('Also', 'وأيضًا')} {identity.secondary.map(entry => <bdi key={entry.roleName}>{roleDisplayName(entry.roleName, isAr)}</bdi>).reduce((all, item, index) => index ? [...all, isAr ? '، ' : ', ', item] : [item], [])}</span>}</p>
+            <p className="dh-role"><bdi>{roleDisplayName(identity.primary.roleName, isAr) || identityLabel(identity.primary.key, isAr)}</bdi>{identity.secondary.length > 0 && <span className="dh-also">{copy('Also', 'وأيضًا')} {identity.secondary.map(entry => <bdi key={entry.roleName}>{roleDisplayName(entry.roleName, isAr)}</bdi>).reduce((all, item, index) => index ? [...all, isAr ? '، ' : ', ', item] : [item], [])}</span>}</p>
           </div>
         </div>
         <div className="dashboard-links">
@@ -400,7 +411,7 @@ export default function Dashboard({ renderAssignmentActions }) {
       <Panel title={copy('Setlist preview', 'معاينة قائمة الترانيم')} icon={<ListMusic size={17} aria-hidden="true"/>} className="dashboard-setlist">
         <div className={selectedEvent ? 'dashboard-event-enter' : undefined} key={next?.calendarId}>
           {selectedEvent && <p className="dashboard-setlist-event"><bdi>{selectedEvent.title}</bdi></p>}
-          {leader && <p className="dashboard-muted">{copy('Worship leader', 'قائد التسبيح')} · <bdi>{leader.name}</bdi></p>}
+          {leader && <p className="dashboard-muted">{copy('Worship Leader', 'قائد التسبيح')} · <bdi>{leader.name}</bdi></p>}
           {setlist.length ? <>
             <ol className="dashboard-tracks">{setlist.slice(0, 5).map((item, index) => {
               const song = songs.find(song => song.id === item.songId) || item.song
