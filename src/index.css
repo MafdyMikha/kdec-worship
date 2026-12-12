@@ -1,53 +1,99 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Cairo:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * KDEC Worship design tokens: a quiet, editorial system.
+ * One accent, the official Dobara blue from the church mark (#075f8f).
+ * Surfaces are flat and separated by rules, not shadows or gradients.
+ * One bilingual type family: IBM Plex Sans / IBM Plex Sans Arabic.
+ */
 :root {
-  --bg-page:#f6f5f1;
+  --k-blue:#075f8f;          /* official mark: the only accent */
+  --k-blue-deep:#064f77;
+  --k-blue-soft:#e9f2f8;
+  --k-sky:#79b8de;
+  /* Legacy aliases kept so older rules resolve to the quiet palette. */
+  --k-nave:#1a2630;
+  --k-nave-2:#24323c;
+  --k-nave-3:#075f8f;
+  --k-nave-line:#e1e5e8;
+  --k-nave-line-2:#c9d1d6;
+  --k-candle:#075f8f;
+  --k-candle-hover:#064f77;
+  --k-candle-soft:#e9f2f8;
+  --k-ivory:#ffffff;
+  --k-ink:#1a2630;
+  --k-mist:#4f5d67;
+  --brand-sand:#075f8f;
+
+  --font-display:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-body:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-display-ar:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,sans-serif;
+  --font-body-ar:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+
+  --radius-s:6px; --radius-m:8px; --radius-l:12px; --radius-xl:12px;
+
+  --bg-page:#f5f6f7;
   --bg-card:#ffffff;
   --bg-elevated:#ffffff;
   --bg-sidebar:#ffffff;
   --bg-input:#ffffff;
-  --bg-muted:#eeece5;
-  --border:#dedbd2;
-  --border-h:#c5c0b5;
-  --text-p:#25353b;
-  --text-s:#62685f;
-  --text-m:#62685f;
-  --accent:#294d62;
-  --accent-soft:#e1ebed;
-  --shadow-c:0 4px 16px rgba(24,47,77,.025);
-  --shadow-h:0 6px 20px rgba(24,47,77,.06);
-  --shadow-mo:0 20px 60px rgba(24,47,77,.16);
+  --bg-muted:#f0f2f4;
+  --border:#e1e5e8;
+  --border-h:#c9d1d6;
+  --text-p:#1a2630;
+  --text-s:#4f5d67;
+  --text-m:#5f6d77;
+  --accent:#075f8f;
+  --accent-soft:#e9f2f8;
+  --shadow-c:none;
+  --shadow-h:0 1px 2px rgba(26,38,48,.06);
+  --shadow-mo:0 16px 48px rgba(26,38,48,.16);
   color-scheme:light;
 }
 .dark {
-  --accent:#b5c6d0;
-  --accent-soft:#233a50;
-  --bg-page:    #101923;
-  --bg-card:    #14232d;
-  --bg-elevated:#1b2e3c;
-  --bg-sidebar: #0d151c;
-  --bg-input:   #101c25;
-  --bg-muted:   #20313b;
-  --border:     #354651;
-  --border-h:   #52646f;
-  --text-p:     #f6f5f1;
-  --text-s:     #c5ced0;
-  --text-m:     #a6b4bc;
-  --shadow-c:   0 1px 3px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3);
-  --shadow-h:   0 4px 16px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);
-  --shadow-mo:  0 20px 60px rgba(0,0,0,.7),0 8px 24px rgba(0,0,0,.5);
+  --k-blue:#79b8de;
+  --k-blue-deep:#9ccbe8;
+  --k-blue-soft:#16303f;
+  --k-nave:#e8edf0;
+  --k-nave-3:#79b8de;
+  --k-nave-line:#27323a;
+  --k-nave-line-2:#36434c;
+  --k-candle:#79b8de;
+  --k-candle-hover:#9ccbe8;
+  --k-candle-soft:#16303f;
+  --k-ivory:#161d22;
+  --k-ink:#e8edf0;
+  --k-mist:#a9b6bf;
+  --brand-sand:#79b8de;
+  --accent:#79b8de;
+  --accent-soft:#16303f;
+  --bg-page:    #101619;
+  --bg-card:    #161d22;
+  --bg-elevated:#1b242a;
+  --bg-sidebar: #121a1f;
+  --bg-input:   #12191d;
+  --bg-muted:   #1d262c;
+  --border:     #27323a;
+  --border-h:   #36434c;
+  --text-p:     #e8edf0;
+  --text-s:     #a9b6bf;
+  --text-m:     #93a1ab;
+  --shadow-c:   none;
+  --shadow-h:   0 1px 2px rgba(0,0,0,.4);
+  --shadow-mo:  0 16px 48px rgba(0,0,0,.6);
   color-scheme:dark;
 }
 
 @layer base {
-  html { font-family:'DM Sans',sans-serif; background-color:var(--bg-page); }
+  html { font-family:var(--font-body); background-color:var(--bg-page); font-feature-settings:'kern','liga'; }
   body { min-height:100vh; background-color:var(--bg-page); color:var(--text-p); @apply antialiased; transition: background-color .2s,color .2s; }
-  [dir="rtl"] { font-family:'Cairo',sans-serif; }
-  h1,h2,h3,h4,h5,h6 { font-family:'Cormorant Garamond',Georgia,serif; }
-  [dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4,[dir="rtl"] h5,[dir="rtl"] h6 { font-family:'Cairo',sans-serif; }
+  [dir="rtl"] { font-family:var(--font-body-ar); }
+  h1,h2,h3,h4,h5,h6 { font-family:var(--font-display); font-optical-sizing:auto; }
+  [dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4,[dir="rtl"] h5,[dir="rtl"] h6 { font-family:var(--font-display-ar); letter-spacing:0; }
+  :lang(ar) { font-family:var(--font-body-ar); }
 }
 
 /* ── Consistent application dropdowns ─────────────────── */
@@ -68,7 +114,7 @@ select {
 
 select:hover:not(:disabled) {
   border-color:var(--accent) !important;
-  box-shadow:0 2px 8px rgba(79,70,229,.08);
+  box-shadow:0 2px 8px rgba(7,95,143,.08);
 }
 
 select:focus {
@@ -116,18 +162,18 @@ select option {
 /* Backgrounds */
 .dark .bg-white        {background-color:var(--bg-card)    !important}
 .dark .bg-white\/95,
-.dark .bg-white\/90    {background-color:rgba(20,35,45,.96) !important}
+.dark .bg-white\/90    {background-color:rgba(12,29,42,.96) !important}
 .dark .bg-white\/70,
-.dark .bg-white\/60    {background-color:rgba(27,46,60,.82) !important}
+.dark .bg-white\/60    {background-color:rgba(17,39,57,.82) !important}
 .dark .bg-white\/30    {background-color:rgba(255,255,255,.14) !important}
 .dark .bg-slate-50     {background-color:var(--bg-page)    !important}
 .dark .bg-slate-100    {background-color:var(--bg-muted)   !important}
 .dark .bg-slate-200    {background-color:var(--bg-muted)   !important}
-.dark .bg-slate-300    {background-color:#52646f           !important}
+.dark .bg-slate-300    {background-color:var(--k-nave-line-2)           !important}
 .dark .bg-slate-900    {background-color:var(--bg-sidebar) !important}
 .dark .bg-slate-800    {background-color:var(--bg-elevated)!important}
-.dark .bg-slate-700    {background-color:#263650           !important}
-.dark .bg-slate-50\/60 {background-color:rgba(24,38,58,.62) !important}
+.dark .bg-slate-700    {background-color:var(--k-nave-3)           !important}
+.dark .bg-slate-50\/60 {background-color:rgba(10,25,36,.62) !important}
 .dark .bg-\[\#DCF8C6\]{background-color:#123a2d !important}
 
 /* Borders */
@@ -141,8 +187,8 @@ select option {
 .dark .text-slate-700                        {color:var(--text-p) !important}
 .dark .text-slate-600,.dark .text-slate-500  {color:var(--text-s) !important}
 .dark .text-slate-400,.dark .text-slate-300  {color:var(--text-m) !important}
-.dark .text-indigo-600 {color:#b5c6d0 !important}
-.dark .text-indigo-700,.dark .text-indigo-800 {color:#b5c6d0 !important}
+.dark .text-indigo-600 {color:var(--k-sky) !important}
+.dark .text-indigo-700,.dark .text-indigo-800 {color:var(--k-sky) !important}
 .dark .text-blue-600 {color:#60a5fa !important}
 .dark .text-violet-600 {color:#a78bfa !important}
 .dark .text-purple-600 {color:#c084fc !important}
@@ -150,7 +196,7 @@ select option {
 .dark .text-green-700 {color:#86efac !important}
 .dark .text-red-600,.dark .text-red-700 {color:#fca5a5 !important}
 .dark .text-amber-600,.dark .text-amber-700,.dark .text-amber-800 {color:#fcd34d !important}
-.dark .text-blue-700,.dark .text-blue-800 {color:#b5c6d0 !important}
+.dark .text-blue-700,.dark .text-blue-800 {color:var(--k-sky) !important}
 .dark .text-violet-700,.dark .text-violet-800 {color:#c4b5fd !important}
 .dark .text-purple-700 {color:#d8b4fe !important}
 .dark .text-pink-700 {color:#f9a8d4 !important}
@@ -168,11 +214,11 @@ select option {
 }
 .dark input::placeholder,.dark textarea::placeholder{color:var(--text-m) !important}
 .dark input:disabled,.dark select:disabled,.dark textarea:disabled{
-  background-color:rgba(24,38,58,.72) !important;
+  background-color:rgba(10,25,36,.72) !important;
   color:#718096 !important;
   opacity:1;
 }
-.dark input[type="checkbox"],.dark input[type="radio"]{accent-color:#b5c6d0}
+.dark input[type="checkbox"],.dark input[type="radio"]{accent-color:var(--k-sky)}
 .dark input[type="date"],.dark input[type="time"]{color-scheme:dark}
 .dark input:-webkit-autofill,
 .dark input:-webkit-autofill:hover,
@@ -184,11 +230,11 @@ select option {
 
 /* Hover states */
 .dark .hover\:bg-slate-50:hover,.dark .hover\:bg-slate-100:hover{background-color:var(--bg-muted) !important}
-.dark .hover\:bg-slate-800:hover,.dark .dark\:hover\:bg-slate-700:hover{background-color:#263650 !important}
+.dark .hover\:bg-slate-800:hover,.dark .dark\:hover\:bg-slate-700:hover{background-color:var(--k-nave-3) !important}
 .dark .hover\:bg-white:hover,.dark .hover\:bg-white\/90:hover,.dark .hover\:bg-white\/60:hover{background-color:var(--bg-elevated) !important}
 
 /* Badge/chip tints */
-.dark .bg-indigo-100  {background-color:rgba(181,198,208,.18) !important}
+.dark .bg-indigo-100  {background-color:rgba(124,192,230,.18) !important}
 .dark .bg-emerald-100 {background-color:rgba(16,185,129,.2) !important}
 .dark .bg-amber-100   {background-color:rgba(245,158,11,.2) !important}
 .dark .bg-red-100     {background-color:rgba(239,68,68,.2) !important}
@@ -203,7 +249,7 @@ select option {
 .dark .bg-slate-100   {background-color:rgba(148,163,184,.14) !important}
 
 /* Subtle tint backgrounds */
-.dark .bg-indigo-50  {background-color:rgba(181,198,208,.1) !important}
+.dark .bg-indigo-50  {background-color:rgba(124,192,230,.1) !important}
 .dark .bg-violet-50  {background-color:rgba(139,92,246,.12) !important}
 .dark .bg-purple-50  {background-color:rgba(168,85,247,.12) !important}
 .dark .bg-blue-50    {background-color:rgba(59,130,246,.12) !important}
@@ -226,7 +272,7 @@ select option {
 .dark .bg-red-50\/40 {background-color:rgba(239,68,68,.1) !important}
 
 /* Dark status borders use restrained contrast instead of bright light-theme outlines. */
-.dark .border-indigo-100,.dark .border-indigo-200,.dark .border-indigo-300 {border-color:rgba(181,198,208,.35) !important}
+.dark .border-indigo-100,.dark .border-indigo-200,.dark .border-indigo-300 {border-color:rgba(124,192,230,.35) !important}
 .dark .border-emerald-100,.dark .border-emerald-200,.dark .border-emerald-300 {border-color:rgba(52,211,153,.35) !important}
 .dark .border-amber-200,.dark .border-amber-300 {border-color:rgba(251,191,36,.35) !important}
 .dark .border-red-200,.dark .border-red-300 {border-color:rgba(248,113,113,.38) !important}

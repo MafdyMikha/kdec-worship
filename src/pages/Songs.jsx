@@ -145,7 +145,7 @@ export default function Songs() {
     : {ar:'Arabic',en:'English',both:'Both'}
 
   return (
-    <div className="max-w-5xl space-y-5">
+    <div className="w-full space-y-5">
       <div className="worship-page-actions">
         <p className="text-sm text-slate-500">{isAr ? `${activeSongs.length} ترنيمة في مكتبة الفريق` : `${activeSongs.length} songs in your team's library`}</p>
         {canManage && <div className="flex flex-wrap gap-2">

@@ -4,9 +4,11 @@ import { useState, useEffect } from 'react'
 import { Save, Eye, EyeOff, Check, Calendar, Shield, Lock, Clock, Plus, X } from 'lucide-react'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
-import { Card, Btn, Badge, Avatar, Tabs } from '../components/ui'
-import BrandLogo from '../components/BrandLogo.jsx'
+import { Card, Btn, Badge, Tabs } from '../components/ui'
+import { IdentityBadge, MemberAvatar, MusicalIcon } from '../components/identity/index.jsx'
+import { identityForPerson, identityLabel, roleDisplayName } from '../lib/musicalIdentity.js'
 import { ACCESS_LEVEL_LABELS, isAdminUser } from '../lib/permissions.js'
+import { isPasswordLongEnough, PASSWORD_MIN_LENGTH, TEXT_LIMITS } from '../lib/validation.js'
 
 const DAYS_CONFIG = [
   { key:'sun' }, { key:'mon' }, { key:'tue' },
@@ -16,7 +18,7 @@ const EMPTY_PERSON = Object.freeze({})
 
 export default function Profile() {
   const { isAr, t } = useLang()
-  const { currentUser, people, services, updateProfile, updatePassword, isDemoMode } = useStore()
+  const { currentUser, people, services, updateProfile, updatePassword, isDemoMode, worshipRoles } = useStore()
   const person = people.find(p => p.id === currentUser?.id) || EMPTY_PERSON
 
   const [tab,      setTab]      = useState('profile')
@@ -102,8 +104,8 @@ export default function Profile() {
       setPassError(isAr ? 'تغيير كلمة المرور غير متاح في وضع العرض التجريبي' : 'Password changes are not available in demo mode')
       return
     }
-    if (passForm.newPass.length < 6) {
-      setPassError(isAr ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' : 'Password must be at least 6 characters')
+    if (!isPasswordLongEnough(passForm.newPass)) {
+      setPassError(isAr ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' : 'Password must be at least 8 characters')
       return
     }
     if (passForm.newPass !== passForm.confirm) {
@@ -146,35 +148,37 @@ export default function Profile() {
     { label: t('myServices'),   value: 'services'     },
   ]
 
-  return (
-    <div className="max-w-2xl space-y-5 animate-fade-in">
+  const identity = identityForPerson(person, worshipRoles)
 
-      {/* Profile header */}
-      <Card className="p-6">
-        <div className="flex items-start gap-4 sm:gap-5">
+  return (
+    <div className="max-w-4xl space-y-5">
+
+      {/* Profile header: the person's musical identity, front and centre */}
+      <section className="k-profile-hero" aria-labelledby="profile-hero-name">
+        <div className="k-profile-person">
           <div className="relative">
-            <Avatar name={person.name || currentUser?.name} size="xl"/>
-            {isAdmin && <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center"><Shield size={12} aria-hidden="true" className="text-white"/></div>}
+            <MemberAvatar person={{ ...currentUser, ...person }} identity={identity.primary.key} size="xl"/>
+            {isAdmin && <div className="k-profile-admin" title={isAr ? 'مسؤول' : 'Admin'}><Shield size={12} aria-hidden="true"/></div>}
           </div>
-          <div className="flex-1">
-            <h2 className="font-display font-bold text-xl text-slate-800" dir="auto">{person.name || currentUser?.name}</h2>
-            <p className="text-slate-500 text-sm">
-              {((Array.isArray(person.roles) && person.roles.length>0) ? person.roles : (person.role?[person.role]:[])).join(' · ')} · {POSITION_LABEL[person.position] || person.position || POSITION_LABEL.Member}
-            </p>
-            <div className="flex items-center gap-2 mt-2 flex-wrap">
+          <div className="min-w-0">
+            <h2 id="profile-hero-name" className="k-profile-name" dir="auto">{person.name || currentUser?.name}</h2>
+            <p className="k-profile-role" dir="auto">{roleDisplayName(identity.primary.roleName, isAr) || identityLabel(identity.primary.key, isAr)} · {POSITION_LABEL[person.position] || person.position || POSITION_LABEL.Member}</p>
+            {identity.secondary.length > 0 && <div className="k-profile-secondary" aria-label={isAr ? 'أدوار أخرى' : 'Also serves as'}>
+              {identity.secondary.map(entry => <IdentityBadge key={entry.roleName} identity={entry.key} roleName={entry.roleName} size="xs" showLabel/>)}
+            </div>}
+            <div className="flex items-center gap-2 mt-3 flex-wrap">
               <Badge color={person.status==='active' ? 'green' : 'slate'} size="sm">
                 {STATUS_LABEL[person.status] || person.status}
               </Badge>
               {isAdmin && <Badge color="indigo" size="sm">{isAr ? 'مسؤول' : 'Admin'}</Badge>}
             </div>
-            <div className="flex gap-5 mt-3 text-sm">
-              <div><strong className="text-slate-700">{myServices.length}</strong> <span className="text-slate-400">{isAr?'خدمة':'services'}</span></div>
-              <div><strong className="text-slate-700">{confirmed}</strong> <span className="text-slate-400">{isAr?'مؤكدة':'confirmed'}</span></div>
-            </div>
           </div>
-          <div className="hidden sm:block"><BrandLogo compact className="w-10 h-11 opacity-30 flex-shrink-0"/></div>
         </div>
-      </Card>
+        <dl className="k-profile-stats">
+          <div><dt>{isAr?'خدمة':'Services'}</dt><dd>{myServices.length}</dd></div>
+          <div><dt>{isAr?'مؤكدة':'Confirmed'}</dt><dd>{confirmed}</dd></div>
+        </dl>
+      </section>
 
       <Tabs tabs={PROFILE_TABS} active={tab} onChange={setTab}/>
 
@@ -192,7 +196,7 @@ export default function Profile() {
               <label htmlFor="profile-name" className="block text-sm font-medium text-slate-700 mb-1.5">
                 {t('fullName')}
               </label>
-              <input id="profile-name" name="name" value={form.name} onChange={e => setForm(f => ({...f, name:e.target.value}))} dir="auto" autoComplete="name" required
+              <input id="profile-name" name="name" maxLength={TEXT_LIMITS.personName} value={form.name} onChange={e => setForm(f => ({...f, name:e.target.value}))} dir="auto" autoComplete="name" required
                 className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
             </div>
             <div>
@@ -207,7 +211,7 @@ export default function Profile() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="profile-phone" className="block text-sm font-medium text-slate-700 mb-1.5">{t('phone')}</label>
-              <input id="profile-phone" name="phone" type="tel" value={form.phone} onChange={e => setForm(f => ({...f, phone:e.target.value}))} placeholder="+20 100 000 0000" dir="ltr" autoComplete="tel" inputMode="tel"
+              <input id="profile-phone" name="phone" maxLength={TEXT_LIMITS.phone} type="tel" value={form.phone} onChange={e => setForm(f => ({...f, phone:e.target.value}))} placeholder="+20 100 000 0000" dir="ltr" autoComplete="tel" inputMode="tel"
                 className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
             </div>
             <div>
@@ -215,14 +219,14 @@ export default function Profile() {
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="text-emerald-500"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                 {t('whatsapp')}
               </label>
-              <input id="profile-whatsapp" name="whatsapp" type="tel" value={form.whatsapp} onChange={e => setForm(f => ({...f, whatsapp:e.target.value}))} placeholder="+20 100 000 0000" dir="ltr" inputMode="tel" aria-describedby="profile-whatsapp-help"
+              <input id="profile-whatsapp" name="whatsapp" maxLength={TEXT_LIMITS.phone} type="tel" value={form.whatsapp} onChange={e => setForm(f => ({...f, whatsapp:e.target.value}))} placeholder="+20 100 000 0000" dir="ltr" inputMode="tel" aria-describedby="profile-whatsapp-help"
                 className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 hover:border-slate-300"/>
               <p id="profile-whatsapp-help" className="text-xs text-slate-500 mt-1">{isAr?'يُستخدم لإشعارات الخدمات':'Used for service notifications'}</p>
             </div>
           </div>
           <div>
             <label htmlFor="profile-notes" className="block text-sm font-medium text-slate-700 mb-1.5">{t('notes')}</label>
-            <textarea id="profile-notes" name="notes" value={form.notes} onChange={e => setForm(f => ({...f, notes:e.target.value}))}
+            <textarea id="profile-notes" name="notes" maxLength={TEXT_LIMITS.notes} value={form.notes} onChange={e => setForm(f => ({...f, notes:e.target.value}))}
               placeholder={isAr?'عن نفسك...':'About yourself...'} dir="auto"
               className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none hover:border-slate-300" rows={3}/>
           </div>
@@ -314,7 +318,7 @@ export default function Profile() {
             <label htmlFor="profile-new-password" className="block text-sm font-medium text-slate-700 mb-1.5">{t('newPassword')}</label>
             <input id="profile-new-password" name="new-password" type={showPass?'text':'password'} value={passForm.newPass}
               onChange={e=>{ setPassForm(f=>({...f,newPass:e.target.value})); setPassError(''); setPassSaved(false) }}
-              placeholder={isAr?'6 أحرف على الأقل':'At least 6 characters'} minLength={6} autoComplete="new-password" dir="ltr"
+              placeholder={isAr?'8 أحرف على الأقل':'At least 8 characters'} minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" dir="ltr"
               className="w-full px-3.5 py-2.5 pe-10 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
             <button type="button" onClick={() => setShowPass(!showPass)} aria-pressed={showPass}
               aria-label={showPass ? (isAr ? 'إخفاء كلمة المرور' : 'Hide password') : (isAr ? 'إظهار كلمة المرور' : 'Show password')}
@@ -326,7 +330,7 @@ export default function Profile() {
             <label htmlFor="profile-confirm-password" className="block text-sm font-medium text-slate-700 mb-1.5">{t('confirmPassword')}</label>
             <input id="profile-confirm-password" name="confirm-password" type="password" value={passForm.confirm}
               onChange={e=>{ setPassForm(f=>({...f,confirm:e.target.value})); setPassError(''); setPassSaved(false) }}
-              placeholder={isAr?'أعد كتابة كلمة المرور':'Re-enter password'} minLength={6} autoComplete="new-password" dir="ltr"
+              placeholder={isAr?'أعد كتابة كلمة المرور':'Re-enter password'} minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" dir="ltr"
               className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
           </div>
           <Btn onClick={handlePassword} disabled={savingPass || !passForm.newPass || !passForm.confirm} icon={<Lock size={14}/>}>
@@ -355,11 +359,11 @@ export default function Profile() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-slate-800 text-sm">{svc.title}</h3>
-                    <p className="text-xs text-slate-500">{svc.date} · {formatClock(svc.time)} · <strong>{me?.role}</strong></p>
+                    <p className="text-xs text-slate-500">{svc.date} · {formatClock(svc.time, isAr)} · <strong>{me?.role}</strong></p>
                     {svc.practice?.enabled && (
                       <div className="flex items-center gap-1.5 mt-1 text-xs text-emerald-600">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"/>
-                        {isAr?'بروفة':'Practice'}: {svc.practice.date} {isAr?'الساعة':'at'} {formatClock(svc.practice.time)}
+                        {isAr?'بروفة':'Practice'}: {svc.practice.date} {isAr?'الساعة':'at'} {formatClock(svc.practice.time, isAr)}
                       </div>
                     )}
                   </div>

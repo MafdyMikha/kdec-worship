@@ -5,6 +5,7 @@ import { useLang } from '../lib/i18n.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
 import PwaStatus from '../components/pwa/PwaStatus.jsx'
 import { getDemoAccount } from '../lib/demoAccounts.js'
+import { isPasswordLongEnough, PASSWORD_MIN_LENGTH } from '../lib/validation.js'
 
 export default function Login({ inviteCode }) {
   const { login, registerWithInvite, forgotPassword, isDemoMode } = useStore()
@@ -66,8 +67,8 @@ export default function Login({ inviteCode }) {
       setError(isAr ? 'أدخل اسمك الكامل' : 'Please enter your full name')
       return
     }
-    if (form.password.length < 6) {
-      setError(isAr ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' : 'Password must be at least 6 characters')
+    if (!isPasswordLongEnough(form.password)) {
+      setError(isAr ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' : 'Password must be at least 8 characters')
       return
     }
     if (form.password !== form.confirmPassword) {
@@ -122,24 +123,24 @@ export default function Login({ inviteCode }) {
 
   return (
     <div className="worship-login min-h-screen min-h-[100dvh] flex items-center justify-center p-4">
-      <div className="relative w-full max-w-md">
-        <div className="worship-login-card rounded-3xl overflow-hidden">
+      <div className="worship-login-frame relative w-full">
+        <div className="worship-login-card overflow-hidden">
 
           {/* Header */}
           <div className="worship-login-heading px-4 sm:px-8 py-7 text-center">
-            <BrandLogo className="worship-auth-logo" />
-            <h1 className="sr-only">KDEC Worship</h1>
+            <BrandLogo className="worship-auth-logo" eager sizes="(min-width: 900px) 104px, 76px" label="Kasr El Dobara Evangelical Church" />
+            <h1 className="k-login-title">KDEC Worship</h1>
             <p className="worship-brand-mantra">{isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}</p>
-            <p className="text-indigo-200 text-sm mt-1">Kasr El Doubara Evangelical Church</p>
+            <p className="k-login-church">{isAr ? 'الكنيسة الإنجيلية بقصر الدوبارة' : 'Kasr El Dobara Evangelical Church'}</p>
             <div className="flex items-center justify-center gap-1 mt-3" role="group" aria-label={isAr ? 'لغة الواجهة' : 'Interface language'}>
               <button type="button" onClick={() => setLang('ar')} aria-pressed={lang === 'ar'} aria-label="العربية"
-                className={`min-h-9 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${lang==='ar' ? 'bg-white/30 text-white' : 'text-indigo-200 hover:text-white'}`}>AR</button>
+                className="min-h-9 px-3 py-1 text-xs cursor-pointer">AR</button>
               <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'} aria-label="English"
-                className={`min-h-9 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${lang==='en' ? 'bg-white/30 text-white' : 'text-indigo-200 hover:text-white'}`}>EN</button>
+                className="min-h-9 px-3 py-1 text-xs cursor-pointer">EN</button>
             </div>
           </div>
 
-          <div className="px-4 sm:px-8 py-6 space-y-5">
+          <div className="worship-login-body px-4 sm:px-8 py-6 space-y-5">
             <PwaStatus/>
 
             {/* Invite banner */}
@@ -264,11 +265,11 @@ export default function Login({ inviteCode }) {
                 <div className="relative">
                   <label htmlFor="register-password" className="block text-sm font-medium text-slate-700 mb-1.5">
                     {isAr ? 'كلمة المرور' : 'Password'} <span className="text-red-500">*</span>
-                    <span className="text-slate-400 font-normal ms-1">({isAr ? 'الحد الأدنى ٦ أحرف' : 'min. 6 characters'})</span>
+                    <span className="text-slate-400 font-normal ms-1">({isAr ? 'الحد الأدنى ٨ أحرف' : 'min. 8 characters'})</span>
                   </label>
                   <input id="register-password" name="new-password" type={showPass ? 'text' : 'password'} value={form.password}
                     onChange={e => set('password', e.target.value)}
-                    placeholder="••••••••" required minLength={6} autoComplete="new-password" dir="ltr"
+                    placeholder="••••••••" required minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" dir="ltr"
                     className="w-full px-4 py-3 pr-10 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
                   <button type="button" onClick={() => setShowPass(!showPass)} aria-pressed={showPass}
                     aria-label={showPass ? (isAr ? 'إخفاء كلمة المرور' : 'Hide password') : (isAr ? 'إظهار كلمة المرور' : 'Show password')}
@@ -282,7 +283,7 @@ export default function Login({ inviteCode }) {
                   </label>
                   <input id="register-confirm-password" name="confirm-password" type="password" value={form.confirmPassword}
                     onChange={e => set('confirmPassword', e.target.value)}
-                    placeholder={isAr ? 'أعد كتابة كلمة المرور' : 'Repeat password'} required minLength={6} autoComplete="new-password" dir="ltr"
+                    placeholder={isAr ? 'أعد كتابة كلمة المرور' : 'Repeat password'} required minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" dir="ltr"
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
                 </div>
                 <button type="submit" disabled={loading}

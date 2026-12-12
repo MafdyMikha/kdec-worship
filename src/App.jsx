@@ -5,6 +5,7 @@ import { ADMIN_CONTROL_PERMISSIONS, hasAnyPermission, hasPermission, isAdminUser
 import { reconcilePushAccount } from './lib/pushClient.js'
 import Layout from './components/layout'
 import { Notifications } from './components/ui'
+import BrandLogo from './components/BrandLogo.jsx'
 const Login = lazy(() => import('./pages/Login'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const MemberHome = lazy(() => import('./pages/MemberHome'))
@@ -26,11 +27,16 @@ const Requests = lazy(() => import('./pages/Requests'))
 const AdminControl = lazy(() => import('./pages/AdminControl'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 
-function Spinner() {
+// Signature loader: the official mark stays intact while harmonic rings move around it.
+// Shown only while real work is pending (auth, data, a lazy route); never on a timer.
+function Spinner({ inline = false }) {
+  const isAr = document.documentElement.lang === 'ar'
   return (
-    <div className="worship-loading" role="status">
-      <p>{document.documentElement.lang === 'ar' ? 'جاري تحميل مساحة الفريق…' : 'Loading your team workspace…'}</p>
-      <div className="worship-loading-bars" aria-hidden="true"><span/><span/><span/></div>
+    <div className={`k-loader ${inline ? 'k-loader-inline' : ''}`} role="status">
+      <div className="k-loader-stage" aria-hidden="true">
+        <BrandLogo eager sizes="56px" label=""/>
+      </div>
+      <p>{isAr ? 'جاري تحميل مساحة الفريق…' : 'Loading your team workspace…'}</p>
     </div>
   )
 }
@@ -84,7 +90,7 @@ function AuthGate() {
     const isAdmin = isAdminUser(currentUser)
     content = (
       <Layout>
-        <Suspense fallback={<Spinner/>}><Routes>
+        <Suspense fallback={<Spinner inline/>}><Routes>
           <Route path="/"              element={isAdmin ? <Dashboard/> : <MemberHome/>}/>
           <Route path="/dashboard"     element={<AdminOnly><Dashboard/></AdminOnly>}/>
           <Route path="/home"          element={<MemberHome/>}/>

@@ -5,6 +5,7 @@ import { useLang } from '../lib/i18n.jsx'
 import { Card, Btn, Badge, Modal, Input, Select, EmptyState } from '../components/ui'
 import { hasPermission, isSuperAdminUser } from '../lib/permissions.js'
 import { isValidEmail, normalizeEmail } from '../lib/validation.js'
+import { buildWhatsAppUrl } from '../lib/phone.js'
 
 const WA = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -46,9 +47,7 @@ export default function Invitations() {
 
   const handleWhatsApp = (inv) => {
     const msg   = buildInvitationMsg(inv.code, senderName)
-    const phone = (inv.phone||'').replace(/\s+/g,'').replace(/[^+\d]/g,'')
-    const num   = phone.startsWith('+')?phone.slice(1):phone
-    const url   = num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me?text=${encodeURIComponent(msg)}`
+    const url   = buildWhatsAppUrl(inv.phone, msg)
     window.open(url,'_blank','noopener,noreferrer')
   }
 

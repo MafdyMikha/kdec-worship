@@ -1,0 +1,46 @@
+/* Motion tokens (mirrors src/motion/tokens.js) and shared motion behaviour. */
+:root {
+  --motion-instant:120ms; --motion-quick:200ms; --motion-base:360ms; --motion-slow:620ms; --motion-cinematic:950ms;
+  --ease-standard:cubic-bezier(.2,.7,.2,1);
+  --ease-emphasized:cubic-bezier(.16,1,.3,1);
+  --ease-spring:cubic-bezier(.34,1.45,.64,1);
+  --ease-exit:cubic-bezier(.4,0,1,1);
+  --stagger:75ms;
+  --reveal-distance:18px;
+}
+
+/* Scroll reveals: transform + opacity only, once, never blocking focus. */
+.k-reveal[data-reveal=rise]:not(.k-reveal-stagger),
+.k-reveal-stagger[data-reveal=rise] > * {
+  transition:opacity var(--motion-slow) var(--ease-standard) var(--reveal-delay, 0ms), transform var(--motion-slow) var(--ease-emphasized) var(--reveal-delay, 0ms);
+}
+.k-reveal[data-reveal=rise][data-revealed=false]:not(.k-reveal-stagger),
+.k-reveal-stagger[data-reveal=rise][data-revealed=false] > * { opacity:0; transform:translate3d(0, var(--reveal-distance), 0); }
+.k-reveal[data-reveal=fade]:not(.k-reveal-stagger),
+.k-reveal-stagger[data-reveal=fade] > * { transition:opacity var(--motion-base) linear; }
+.k-reveal[data-reveal=fade][data-revealed=false]:not(.k-reveal-stagger),
+.k-reveal-stagger[data-reveal=fade][data-revealed=false] > * { opacity:0; }
+.k-reveal[data-revealed=false]:focus-within,
+.k-reveal-stagger[data-revealed=false] > :focus-within { opacity:1 !important; transform:none !important; }
+@media print { .k-reveal, .k-reveal > * { opacity:1 !important; transform:none !important; } }
+
+/* Page transitions: content arrives; navigation chrome stays still. */
+[data-motion=full] .k-page { animation:k-page-in var(--motion-base) var(--ease-emphasized) both; }
+[data-motion=reduced] .k-page { animation:k-fade-in 160ms linear both; }
+@keyframes k-page-in { from { opacity:0; transform:translate3d(0,10px,0); } to { opacity:1; transform:none; } }
+@keyframes k-fade-in { from { opacity:0; } to { opacity:1; } }
+
+/* Spring-like press feedback for anything interactive that opts in. */
+[data-motion=full] .k-press { transition:transform var(--motion-quick) var(--ease-spring); }
+[data-motion=full] .k-press:active:not(:disabled) { transform:scale(.97); }
+
+/* Smooth disclosure for <details> without layout jank. */
+[data-motion=full] .worship-app details[open] > :not(summary) { animation:k-disclose var(--motion-base) var(--ease-emphasized) both; }
+@keyframes k-disclose { from { opacity:0; transform:translate3d(0,-6px,0); } to { opacity:1; transform:none; } }
+
+/* Parallax is driven by --parallax from useParallax(). */
+
+/* Levels: reduced stops loops; minimal removes decorative motion entirely. */
+[data-motion=minimal] *, [data-motion=minimal] *::before, [data-motion=minimal] *::after {
+  animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;
+}

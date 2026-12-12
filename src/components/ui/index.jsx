@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import TimeInput from '../TimeInput'
 import { useLang } from '../../lib/i18n.jsx'
+import { initialsOf } from '../../lib/initials.js'
 
 // Button
 export function Btn({ children, onClick, variant = 'primary', size = 'md', className = '', disabled, type = 'button', icon, ...props }) {
@@ -49,7 +50,7 @@ export function Badge({ children, color = 'slate', size = 'sm', className='' }) 
 
 // Avatar
 export function Avatar({ name, size = 'md', color }) {
-  const initials = name?.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?'
+  const initials = initialsOf(name)
   // Darker avatar fills keep white initials above WCAG contrast targets.
   const colors = ['bg-indigo-600', 'bg-slate-600', 'bg-slate-700']
   const bg = color || colors[name?.charCodeAt(0) % colors.length] || colors[0]
@@ -285,12 +286,12 @@ export function Tabs({ tabs, active, onChange }) {
   }
   return (
     <div className="worship-tabs max-w-full overflow-x-auto">
-      <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-max min-w-full sm:min-w-0" role="tablist" onKeyDown={onKeyDown}>
+      <div className="flex w-max min-w-full sm:min-w-0" role="tablist" onKeyDown={onKeyDown}>
         {tabs.map(tab => (
           <button key={tab.value} type="button" role="tab" aria-selected={active === tab.value} tabIndex={active === tab.value ? 0 : -1} onClick={() => onChange(tab.value)}
-            className={`flex-shrink-0 px-4 py-2 text-sm font-medium rounded-md cursor-pointer transition-all ${active === tab.value ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+            className="flex-shrink-0 py-2 text-sm cursor-pointer">
             {tab.label}
-            {tab.count !== undefined && <span className={`ms-1.5 px-1.5 py-0.5 rounded-full text-xs ${active === tab.value ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-200 text-slate-500'}`}>{tab.count}</span>}
+            {tab.count !== undefined && <span className="ms-1.5 px-1.5 py-0.5 text-xs">{tab.count}</span>}
           </button>
         ))}
       </div>

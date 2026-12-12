@@ -122,7 +122,7 @@ export default function MobileNav({ showSignOut }) {
   const baseMore = isAdmin ? adminMore : isManager ? managerMore : memberMore
   const primary = basePrimary.filter(item=>!item.permission||(hasPermission(currentUser,item.permission)||(item.ownReports&&hasPermission(currentUser,'reports.own'))))
   const more = [
-    ...baseMore.filter(item=>(!item.permission||(hasPermission(currentUser,item.permission)||(item.ownReports&&hasPermission(currentUser,'reports.own'))))&&(!item.adminControl||canAccessAdminControl(currentUser))),
+    ...baseMore.filter(item=>(!item.permission||(hasPermission(currentUser,item.permission)||(item.ownReports&&hasPermission(currentUser,'reports.own'))))&&(!item.adminControl||canAccessAdminControl(currentUser))&&!primary.some(tab=>tab.to===item.to)),
     ...permissionMore.filter(item=>(item.adminControl?canAccessAdminControl(currentUser):(hasPermission(currentUser,item.permission)||(item.ownReports&&hasPermission(currentUser,'reports.own'))))&&!basePrimary.some(base=>base.to===item.to)&&!baseMore.some(base=>base.to===item.to)),
   ]
 

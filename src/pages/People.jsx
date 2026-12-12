@@ -5,16 +5,12 @@ import { Edit2, Trash2, Mail, Phone, Users, UserPlus, Grid3X3, List, Printer, Ch
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
-import { Card, Btn, Badge, Avatar, SearchInput, Modal, Input, Select, Textarea, Tabs, EmptyState, ConfirmDialog, StatusDot } from '../components/ui'
+import { Card, Btn, Badge, SearchInput, Modal, Input, Select, Textarea, Tabs, EmptyState, ConfirmDialog, StatusDot } from '../components/ui'
 import MemberAttendanceHistory from '../components/attendance/MemberAttendanceHistory.jsx'
 import { getAccessLevelLabel, hasPermission } from '../lib/permissions.js'
-
-const ROLE_COLOR = {
-  'Worship Leader':'indigo','Music Director':'purple','Pianist/Keys':'blue',
-  'Acoustic Guitar':'green','Electric Guitar':'green','Bass Guitar':'teal',
-  'Drummer':'orange','Vocalist':'pink','Sound Engineer':'slate',
-  'Projection':'slate','AUX Instrument':'amber','Camera':'red',
-}
+import { IdentityBadge, MemberAvatar } from '../components/identity/index.jsx'
+import { identityForPerson, resolveIdentity } from '../lib/musicalIdentity.js'
+import { TEXT_LIMITS } from '../lib/validation.js'
 
 // A person may have `roles` (array, new) or just `role` (string, legacy) — always normalize to an array
 const getRoles = (person) =>
@@ -28,11 +24,13 @@ function PersonCard({ person, isAdmin, currentUserId, onEdit, onDelete, onAttend
   const [details,setDetails]=useState(false)
   const roles     = getRoles(person)
   const accessLabel = getAccessLevelLabel(person, isAr ? 'ar' : 'en')
+  const { worshipRoles } = useStore()
+  const identity = identityForPerson(person, worshipRoles)
 
   return (
-    <Card className="p-4 group hover:shadow-md transition-all">
+    <Card className="k-person-card mi-host p-4 group">
       <div className="flex items-start gap-3 mb-3">
-        <Avatar name={person.name} size="md"/>
+        <MemberAvatar person={person} identity={identity.primary.key} size="lg" intensity="subtle"/>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <button type="button" disabled={!onAttendance} onClick={()=>onAttendance?.(person)} className="font-semibold text-slate-800 truncate text-start disabled:cursor-default" dir="auto">{person.name}</button>
@@ -51,10 +49,13 @@ function PersonCard({ person, isAdmin, currentUserId, onEdit, onDelete, onAttend
         )}
       </div>
 
-      {/* Multiple role badges */}
-      <div className="flex flex-wrap gap-1">
+      {/* Primary musical identity, then every other role this person serves in */}
+      <div className="k-person-roles">
         {roles.length > 0
-          ? roles.map(r => <Badge key={r} color={ROLE_COLOR[r] || 'slate'} size="sm">{r}</Badge>)
+          ? <>
+            <IdentityBadge identity={identity.primary.key} roleName={identity.primary.roleName} size="sm" showLabel className="k-person-primary"/>
+            {identity.secondary.map(entry => <IdentityBadge key={entry.roleName} identity={entry.key} roleName={entry.roleName} size="xs" showLabel/>)}
+          </>
           : <Badge color="slate" size="sm">—</Badge>}
       </div>
 
@@ -83,6 +84,7 @@ function ByRoleView({ people, isAdmin, currentUserId, onEdit, onDelete, onAttend
     ROLES.forEach(r => { map[r] = people.filter(p => getRoles(p).includes(r)) })
     return map
   }, [people, ROLES])
+  const { worshipRoles } = useStore()
 
   return (
     <div className="space-y-6">
@@ -92,7 +94,7 @@ function ByRoleView({ people, isAdmin, currentUserId, onEdit, onDelete, onAttend
         return (
           <div key={role}>
             <div className="flex items-center gap-3 mb-3">
-              <Badge color={ROLE_COLOR[role] || 'slate'}>{role}</Badge>
+              <IdentityBadge identity={resolveIdentity(worshipRoles.find(entry => entry.name === role) || role)} roleName={role} size="md" showLabel/>
               <span className="text-sm text-slate-400">{members.length} {t('membersLabel')}</span>
               <div className="flex-1 h-px bg-slate-100"/>
             </div>
@@ -110,6 +112,7 @@ function ByRoleView({ people, isAdmin, currentUserId, onEdit, onDelete, onAttend
 
 // ── Roster (Printable Table) ────────────────────────────────
 function RosterView({ people, t, isAr }) {
+  const { worshipRoles } = useStore()
   const STATUS_LABEL = {
     active:    isAr ? 'نشط' : 'Active',
     inactive:  isAr ? 'غير نشط' : 'Inactive',
@@ -141,13 +144,13 @@ function RosterView({ people, t, isAr }) {
                   <td className="px-4 py-3 text-slate-400 text-xs">{i + 1}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <Avatar name={p.name} size="xs"/>
+                      <MemberAvatar person={p} worshipRoles={worshipRoles} size="xs"/>
                       <span className="font-medium text-slate-800" dir="auto">{p.name}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
-                      {getRoles(p).map(r => <Badge key={r} color={ROLE_COLOR[r] || 'slate'} size="xs">{r}</Badge>)}
+                      {getRoles(p).map(r => <IdentityBadge key={r} identity={resolveIdentity(worshipRoles.find(entry => entry.name === r) || r)} roleName={r} size="xs" showLabel/>)}
                       {getRoles(p).length === 0 && '—'}
                     </div>
                   </td>
@@ -214,15 +217,15 @@ function EditForm({ value,onChange,ROLES,t,isAr,protectAuthorization=false,canAs
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input label={t('fullName')} required value={value.name || ''} onChange={e => onChange({ ...value, name: e.target.value })}
+        <Input label={t('fullName')} required maxLength={TEXT_LIMITS.personName} value={value.name || ''} onChange={e => onChange({ ...value, name: e.target.value })}
           placeholder={isAr ? 'الاسم الكامل' : 'Full name'} dir="auto" autoComplete="name"/>
         <Input label={t('email')} type="email" value={value.email || ''} readOnly
           title={isAr?'يُدار بريد تسجيل الدخول من Supabase Authentication':'Sign-in email is managed in Supabase Authentication'} dir="ltr" className="bg-slate-50 text-slate-500"/>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input label={t('phone')} type="tel" value={value.phone || ''} onChange={e => onChange({ ...value, phone: e.target.value })}
+        <Input label={t('phone')} type="tel" maxLength={TEXT_LIMITS.phone} value={value.phone || ''} onChange={e => onChange({ ...value, phone: e.target.value })}
           placeholder="+20 100 000 0000" dir="ltr" autoComplete="tel" inputMode="tel"/>
-        <Input label={t('whatsapp')} type="tel" value={value.whatsapp || ''} onChange={e => onChange({ ...value, whatsapp: e.target.value })}
+        <Input label={t('whatsapp')} type="tel" maxLength={TEXT_LIMITS.phone} value={value.whatsapp || ''} onChange={e => onChange({ ...value, whatsapp: e.target.value })}
           placeholder="+20 100 000 0000" dir="ltr" inputMode="tel"/>
       </div>
 
@@ -241,7 +244,7 @@ function EditForm({ value,onChange,ROLES,t,isAr,protectAuthorization=false,canAs
         <option value="inactive">{t('inactive')}</option>
         <option value="on-leave">{t('onLeave')}</option>
       </Select>
-      <Textarea label={t('notes')} placeholder={isAr ? 'أي ملاحظات...' : 'Any notes...'} value={value.notes || ''} onChange={e => onChange({ ...value, notes: e.target.value })}/>
+      <Textarea label={t('notes')} maxLength={TEXT_LIMITS.notes} placeholder={isAr ? 'أي ملاحظات...' : 'Any notes...'} value={value.notes || ''} onChange={e => onChange({ ...value, notes: e.target.value })}/>
     </div>
   )
 }
@@ -306,7 +309,7 @@ export default function People() {
       <MinistryStatus/>
       {hasPermission(currentUser,'ratings.configure')&&<Btn variant="secondary" onClick={()=>navigate('/ratings/settings')}>{isAr?'تخصيص معايير التقييم':'Customize rating criteria'}</Btn>}
       {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {[
           { label: t('totalMembers'),  value: people.length,        color: 'bg-indigo-50 text-indigo-700'  },
           { label: t('activeMembers'), value: activeCount,           color: 'bg-emerald-50 text-emerald-700'},
@@ -314,7 +317,7 @@ export default function People() {
         ].map(({ label, value, color }) => (
           <Card key={label} className={`p-4 ${color} border-0`}>
             <div className="text-2xl font-display font-bold">{value}</div>
-            <div className="text-xs font-medium mt-0.5 opacity-80">{label}</div>
+            <div className="text-xs font-medium mt-0.5">{label}</div>
           </Card>
         ))}
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useStore } from '../../store/useStore.jsx'
 import { useLang } from '../../lib/i18n.jsx'
-import { KDEC_LOGO } from '../../assets/kdecLogo.js'
+import { KDEC_LOGO_PNG } from '../../assets/kdecLogo.js'
 import { attendanceError, nextAttendanceOccurrence } from '../../lib/attendancePolicy.js'
 import { attendanceQrCard } from '../../lib/attendanceQr.js'
 import { formatAttendanceTime } from '../../lib/attendanceReport.js'
@@ -39,9 +39,11 @@ export default function AttendanceQRModal({open,onClose,session}) {
     const qr=qrRef.current?.querySelector('svg')?.cloneNode(true)
     if(!qr)throw new Error(isAr?'الرمز غير جاهز':'QR is not ready')
     qr.setAttribute('width','400');qr.setAttribute('height','400')
-    const response=await fetch(KDEC_LOGO)
+    const response=await fetch(KDEC_LOGO_PNG)
     if(!response.ok)throw new Error(isAr?'تعذر تحميل الشعار':'Logo could not be loaded')
-    return attendanceQrCard({qrSvg:new XMLSerializer().serializeToString(qr),logoSvg:await response.text(),title,label:session.label,date:day,time,isAr})
+    const blob=await response.blob()
+    const logoDataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error(isAr?'تعذر تحميل الشعار':'Logo could not be loaded'));reader.readAsDataURL(blob)})
+    return attendanceQrCard({qrSvg:new XMLSerializer().serializeToString(qr),logoDataUrl,title,label:session.label,date:day,time,isAr})
   }
   const download=async()=>{
     try{setBusy(true);const svg=await makeCard();const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});const objectUrl=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=objectUrl;anchor.download=`kdec-attendance-${day}.svg`;anchor.click();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000)}catch(e){setError(e.message)}finally{setBusy(false)}
@@ -56,7 +58,7 @@ export default function AttendanceQRModal({open,onClose,session}) {
       {session.repeatable&&<Input label={isAr?'موعد الجلسة':'Occurrence date'} type="date" min={session.sessionDate||session.session_date} value={day} onChange={e=>setDay(e.target.value)}/>}
       <div ref={cardRef} className="attendance-qr-card rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center space-y-3">
         {expanded&&<Btn variant="secondary" onClick={()=>void toggleExpanded()}>{isAr?'إنهاء ملء الشاشة':'Exit full screen'}</Btn>}
-        <BrandLogo className="w-20 h-auto mx-auto"/><h3 className="text-xl font-semibold break-words" dir="auto">{title}</h3><p className="text-sm text-slate-500"><bdi>{day} · {time}</bdi> · Africa/Cairo</p>
+        <BrandLogo className="kdec-mark-qr mx-auto" eager/><h3 className="text-xl font-semibold break-words" dir="auto">{title}</h3><p className="text-sm text-slate-500"><bdi>{day} · {time}</bdi> · Africa/Cairo</p>
         {busy&&<p role="status">{isAr?'جارٍ تجهيز الرمز…':'Preparing code…'}</p>}
         {url&&!busy&&<div className="mx-auto w-fit max-w-full rounded-xl bg-white p-3" ref={qrRef}><QRCodeSVG value={url} size={expanded?400:264} level="H" includeMargin style={{maxWidth:'100%',height:'auto'}}/></div>}
         {url&&!busy&&<a href={url} className="inline-flex min-h-11 items-center text-indigo-700 underline">{isAr?'فتح صفحة تسجيل الحضور':'Open check-in page'}</a>}
