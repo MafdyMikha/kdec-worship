@@ -4,7 +4,7 @@ import { Check, ClipboardList, UserRoundCheck, X } from 'lucide-react'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { canManageWorship } from '../lib/permissions.js'
-import { Badge, Btn, Card, EmptyState, Select, Tabs } from '../components/ui'
+import { Badge, Btn, Card, EmptyState, Select, TabPanel, Tabs } from '../components/ui'
 
 const STATUS_COLOR = {
   pending:'yellow', approved:'green', rejected:'red', cancelled:'slate',
@@ -30,7 +30,7 @@ function SubstituteRequestCard({ request, people, services, currentUser, canMana
     <Card className="p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-slate-800" dir="auto">{service?.title || (isAr?'خدمة غير متاحة':'Unavailable service')}</h3>
+          <h2 className="font-semibold text-slate-800" dir="auto">{service?.title || (isAr?'خدمة غير متاحة':'Unavailable service')}</h2>
           <p className="mt-1 text-sm text-slate-500" dir="auto">{requester?.name || '—'} · {request.role}</p>
           {request.note && <p className="mt-2 text-sm text-slate-600" dir="auto">{request.note}</p>}
         </div>
@@ -65,11 +65,12 @@ export default function Requests() {
 
   return (
     <div className="max-w-4xl space-y-5 animate-fade-in">
-      <Tabs active={tab} onChange={setTab} tabs={[
+      <Tabs group="requests" label={isAr ? 'نوع الطلب' : 'Request type'} active={tab} onChange={setTab} tabs={[
         { value:'excuses', label:isAr?'الأعذار':'Excuses', count:visibleExcuses.filter(item=>item.status==='pending').length },
         { value:'substitutes', label:isAr?'طلبات البديل':'Substitutes', count:visibleSubstitutes.filter(item=>item.status==='open').length },
       ]}/>
 
+      <TabPanel group="requests" active={tab}>
       {tab==='excuses' && (
         <div className="space-y-3">
           {visibleExcuses.length===0 ? <EmptyState icon={<ClipboardList size={26}/>} title={isAr?'لا توجد أعذار':'No excuse requests'}/> : visibleExcuses.map(request => {
@@ -79,7 +80,7 @@ export default function Requests() {
               <Card key={request.id} className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800" dir="auto">{service?.title || (isAr?'خدمة غير متاحة':'Unavailable service')}</h3>
+                    <h2 className="font-semibold text-slate-800" dir="auto">{service?.title || (isAr?'خدمة غير متاحة':'Unavailable service')}</h2>
                     <p className="mt-1 text-sm text-slate-500" dir="auto">{person?.name || '—'}</p>
                     <p className="mt-2 text-sm text-slate-700" dir="auto">{request.reason}</p>
                   </div>
@@ -110,6 +111,7 @@ export default function Requests() {
           ))}
         </div>
       )}
+      </TabPanel>
     </div>
   )
 }

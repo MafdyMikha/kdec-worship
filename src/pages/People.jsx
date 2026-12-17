@@ -5,7 +5,7 @@ import { Edit2, Trash2, Mail, Phone, Users, UserPlus, Grid3X3, List, Printer, Ch
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
-import { Card, Btn, Badge, SearchInput, Modal, Input, Select, Textarea, Tabs, EmptyState, ConfirmDialog, StatusDot } from '../components/ui'
+import { Card, Btn, Badge, SearchInput, Modal, Input, Select, Textarea, TabPanel, Tabs, EmptyState, ConfirmDialog, StatusDot } from '../components/ui'
 import MemberAttendanceHistory from '../components/attendance/MemberAttendanceHistory.jsx'
 import { getAccessLevelLabel, hasPermission } from '../lib/permissions.js'
 import { IdentityBadge, MemberAvatar } from '../components/identity/index.jsx'
@@ -325,13 +325,14 @@ export default function People() {
       {/* Sub-page tabs */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="min-w-0 max-w-full">
-          <Tabs tabs={SUB_TABS} active={subTab} onChange={setSubTab}/>
+          <Tabs group="people" label={isAr ? 'طرق عرض الفريق' : 'Team views'} tabs={SUB_TABS} active={subTab} onChange={setSubTab}/>
         </div>
         {isAdmin && (
           <Btn onClick={() => navigate('/invitations')} icon={<UserPlus size={16}/>}>{t('inviteMember')}</Btn>
         )}
       </div>
 
+      <TabPanel group="people" active={subTab}>
       {/* Filters bar (shown for All and ByRole tabs) */}
       {(subTab === 'all' || subTab === 'byRole') && (
         <div className="flex items-center gap-3 flex-wrap">
@@ -397,6 +398,7 @@ export default function People() {
       )}
 
       {subTab==='guests'&&<GuestMembers/>}
+      </TabPanel>
 
       {/* Edit modal */}
       <Modal open={showForm} onClose={closeEdit}

@@ -122,7 +122,7 @@ export default function Login({ inviteCode }) {
   }
 
   return (
-    <div className="worship-login min-h-screen min-h-[100dvh] flex items-center justify-center p-4">
+    <main className="worship-login min-h-screen min-h-[100dvh] flex items-center justify-center p-4">
       <div className="worship-login-frame relative w-full">
         <div className="worship-login-card overflow-hidden">
 
@@ -133,10 +133,10 @@ export default function Login({ inviteCode }) {
             <p className="worship-brand-mantra">{isAr ? 'جيل يسعى إلى محضره' : 'A generation pursuing His presence.'}</p>
             <p className="k-login-church">{isAr ? 'الكنيسة الإنجيلية بقصر الدوبارة' : 'Kasr El Dobara Evangelical Church'}</p>
             <div className="flex items-center justify-center gap-1 mt-3" role="group" aria-label={isAr ? 'لغة الواجهة' : 'Interface language'}>
-              <button type="button" onClick={() => setLang('ar')} aria-pressed={lang === 'ar'} aria-label="العربية"
-                className="min-h-9 px-3 py-1 text-xs cursor-pointer">AR</button>
-              <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'} aria-label="English"
-                className="min-h-9 px-3 py-1 text-xs cursor-pointer">EN</button>
+              <button type="button" onClick={() => setLang('ar')} aria-pressed={lang === 'ar'} aria-label="AR · العربية"
+                className="min-h-11 min-w-11 px-3 py-1 text-xs cursor-pointer">AR</button>
+              <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'} aria-label="EN · English"
+                className="min-h-11 min-w-11 px-3 py-1 text-xs cursor-pointer">EN</button>
             </div>
           </div>
 
@@ -191,7 +191,7 @@ export default function Login({ inviteCode }) {
                       {isAr ? 'كلمة المرور' : 'Password'}
                     </label>
                     <button type="button" onClick={() => { setMode('forgot'); setError(''); setSuccess('') }}
-                      className="text-xs text-indigo-600 hover:underline cursor-pointer font-medium">
+                      className="min-h-11 px-1 text-xs text-indigo-600 hover:underline cursor-pointer font-medium">
                       {isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?'}
                     </button>
                   </div>
@@ -203,7 +203,7 @@ export default function Login({ inviteCode }) {
                       className="w-full pl-10 pr-10 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:border-slate-300"/>
                     <button type="button" onClick={() => setShowPass(!showPass)} aria-pressed={showPass}
                       aria-label={showPass ? (isAr ? 'إخفاء كلمة المرور' : 'Hide password') : (isAr ? 'إظهار كلمة المرور' : 'Show password')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 inline-flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer rounded-lg">
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer rounded-lg">
                       {showPass ? <EyeOff size={15} aria-hidden="true"/> : <Eye size={15} aria-hidden="true"/>}
                     </button>
                   </div>
@@ -377,6 +377,6 @@ export default function Login({ inviteCode }) {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

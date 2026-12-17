@@ -33,20 +33,23 @@ function HeaderControls({ dark, toggleDark }) {
   const navigate = useNavigate()
   const unreadSchedule = quarterly.inbox.filter(item => !item.readAt).length
 
+  const count = unreadSchedule || announcements.length
+  const destination = unreadSchedule ? (isAr ? 'إشعارات الجدول' : 'Schedule notifications') : t('announcements')
+
   return <>
     {/* Language toggle */}
     <div className="header-language-switch flex items-center bg-slate-100 rounded-lg p-0.5 gap-0.5">
       <button
         onClick={() => setLang('ar')}
         aria-pressed={lang === 'ar'}
-        aria-label="العربية"
+        aria-label="AR · العربية"
         className={`px-2 py-1.5 rounded-md text-xs font-bold cursor-pointer transition-all select-none ${lang === 'ar' ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'}`}>
         AR
       </button>
       <button
         onClick={() => setLang('en')}
         aria-pressed={lang === 'en'}
-        aria-label="English"
+        aria-label="EN · English"
         className={`px-2 py-1.5 rounded-md text-xs font-bold cursor-pointer transition-all select-none ${lang === 'en' ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'}`}>
         EN
       </button>
@@ -62,14 +65,14 @@ function HeaderControls({ dark, toggleDark }) {
     {/* Bell — shows badge count */}
     <button
       onClick={() => navigate(unreadSchedule ? '/schedule' : '/announcements')}
-      aria-label={unreadSchedule ? `${isAr?'إشعارات الجدول':'Schedule notifications'} (${unreadSchedule})` : t('announcements')}
       className="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">
       <Bell size={17}/>
-      {(unreadSchedule || announcements.length) > 0 && (
+      {count > 0 && (
         <span className="header-notification-badge absolute top-1 end-1 w-4 h-4 bg-indigo-500 rounded-full flex items-center justify-center text-white text-[9px] font-bold">
-          {(unreadSchedule || announcements.length) > 9 ? '9+' : (unreadSchedule || announcements.length)}
+          {count > 9 ? '9+' : count}
         </span>
       )}
+      <span className="sr-only">{destination}{count > 9 ? ` (${count})` : ''}</span>
     </button>
   </>
 }
@@ -104,14 +107,14 @@ function AccountMenu({ dark, toggleDark }) {
       <button
         ref={triggerRef}
         onClick={() => setOpen(!open)}
-        aria-label={isAr ? 'قائمة المستخدم' : 'User menu'}
         aria-expanded={open}
         className="dashboard-account-trigger">
-        <span className="dashboard-avatar" aria-hidden="true">
+        <span className="dashboard-avatar">
           <Avatar name={currentUser?.name || currentUser?.email} size="lg"/>
           {currentUser?.avatar_url && <img key={currentUser.avatar_url} src={currentUser.avatar_url} alt=""
             onError={event => { event.currentTarget.hidden = true }}/>}
         </span>
+        <span className="sr-only">{isAr ? 'قائمة المستخدم' : 'User menu'}</span>
       </button>
 
       {open && (

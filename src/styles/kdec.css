@@ -107,6 +107,22 @@ body { font-feature-settings: 'kern', 'liga'; }
   .worship-app .dashboard-utilities > button, .worship-app .dashboard-account-trigger { inline-size: 40px; block-size: 40px; }
   .worship-app .dashboard-utilities .header-language-switch button { min-inline-size: 36px; min-block-size: 34px; }
   .worship-dashboard .dashboard-greeting-date { margin: 0; }
+  .worship-content > header.dashboard-greeting {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .875rem .5rem;
+    align-items: center;
+  }
+  .worship-content > header.dashboard-greeting > .worship-heading-identity { display: contents; }
+  .worship-content > header.dashboard-greeting .worship-heading-identity > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-inline-size: 0;
+  }
+  .worship-content > header.dashboard-greeting .dashboard-utilities {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 /* ── Mobile navigation: a flush bar with a rule ────────────────────── */
@@ -233,3 +249,31 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 .worship-app :is(.rounded-2xl, .rounded-3xl), .worship-modal :is(.rounded-2xl, .rounded-3xl) { border-radius: var(--radius-l); }
 .worship-app .rounded-xl, .worship-modal .rounded-xl { border-radius: var(--radius-m); }
 .worship-app :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-card) { box-shadow: none; }
+
+.worship-tabs [role=tab] { min-inline-size: 2.75rem; scroll-margin-inline: .75rem; }
+.worship-tabs [role=tab]:focus-visible,
+.k-report-scroll:focus-visible,
+[role=tabpanel]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.k-report-scroll { scroll-padding-inline: 1rem; }
+.k-report-scroll th, .k-report-scroll td { font-variant-numeric: tabular-nums; }
+.k-notice { background: var(--bg-card); border-color: var(--border); }
+.k-notice > span { color: var(--text-p); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion=full] .worship-tabs [aria-selected=true]::after {
+    transform-origin: left;
+    animation: k-tab-line var(--motion-quick) var(--ease-emphasized);
+  }
+  [dir=rtl][data-motion=full] .worship-tabs [aria-selected=true]::after { transform-origin: right; }
+  [data-motion=full] .k-notice { animation: k-notice-in var(--motion-quick) var(--ease-emphasized); }
+  [data-motion=full] .k-success-check :is(path, polyline) {
+    stroke-dasharray: 32;
+    animation: k-confirm var(--motion-base) var(--ease-standard);
+  }
+}
+@keyframes k-tab-line { from { transform: scaleX(.2); } }
+@keyframes k-notice-in { from { opacity: .5; transform: translateY(-6px); } }
+@keyframes k-confirm { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }

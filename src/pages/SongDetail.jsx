@@ -6,7 +6,7 @@ import { useLang } from '../lib/i18n.jsx'
 import { getInlineChordChart, getLatestChartVersion, getSongLyrics, getSongProChords } from '../lib/songLibrary.js'
 import { hasPermission } from '../lib/permissions.js'
 import { transposeChord } from '../lib/songImport.js'
-import { Badge, Btn, Card, EmptyState, Tabs } from '../components/ui'
+import { Badge, Btn, Card, EmptyState, TabPanel, Tabs } from '../components/ui'
 
 export default function SongDetail() {
   const {id}=useParams()
@@ -64,12 +64,13 @@ export default function SongDetail() {
     </div>
 
     <Card className="overflow-hidden">
-      <div className="border-b border-slate-100 dark:border-slate-700 p-3 sm:p-4"><Tabs tabs={[
+      <div className="border-b border-slate-100 dark:border-slate-700 p-3 sm:p-4"><Tabs group="song" label={isAr ? 'تفاصيل الترنيمة' : 'Song details'} tabs={[
         {value:'overview',label:isAr?'نظرة عامة':'Overview'},
         {value:'lyrics',label:isAr?'الكلمات':'Lyrics',count:lyrics?1:0},
         {value:'chords',label:isAr?'الكوردات':'Chords',count:(proChords?1:0)+uploadedCharts.length},
       ]} active={tab} onChange={setTab}/></div>
 
+      <TabPanel group="song" active={tab}>
       <div className="p-4 sm:p-6">
         {tab==='overview'&&<div className="space-y-5">
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm">
@@ -109,6 +110,7 @@ export default function SongDetail() {
           {error&&<p className="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
         </div>}
       </div>
+      </TabPanel>
     </Card>
   </div>
 }
