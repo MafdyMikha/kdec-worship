@@ -119,9 +119,9 @@ export default function Invitations() {
           action={<Btn onClick={()=>setShowAdd(true)} icon={<Plus size={16}/>}>{t('inviteMember')}</Btn>}/>
       ) : pending.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
             {isAr?'معلقة':'Pending'}
-          </h3>
+          </h2>
           {pending.map(inv=>(
             <Card key={inv.id} className="p-4">
               <div className="flex items-center gap-4">
@@ -149,9 +149,9 @@ export default function Invitations() {
       {/* History */}
       {past.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
             {isAr?'السابقة':'History'}
-          </h3>
+          </h2>
           {past.map(inv=>(
             <Card key={inv.id} className="p-4 opacity-70">
               <div className="flex items-center gap-4">

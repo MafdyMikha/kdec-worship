@@ -25,15 +25,38 @@ export default function Announcements() {
   }, [hash, announcements])
 
   const PRIORITY_CONFIG = {
-    high:   { color:'red',   icon:<AlertCircle size={16}/>,   label: isAr?'عاجل':'Urgent',  border:'border-l-red-400'   },
-    normal: { color:'blue',  icon:<Info size={16}/>,           label: isAr?'عادي':'Normal',  border:'border-l-blue-400'  },
-    low:    { color:'slate', icon:<AlertTriangle size={16}/>,  label: isAr?'منخفض':'Low',    border:'border-l-slate-300' },
+    high:   { color:'red',   icon:<AlertCircle size={16}/>,   label: isAr?'عاجل':'Urgent'   },
+    normal: { color:'blue',  icon:<Info size={16}/>,           label: isAr?'عادي':'Normal'  },
+    low:    { color:'slate', icon:<AlertTriangle size={16}/>,  label: isAr?'منخفض':'Low' },
+  }
+
+  const [posting, setPosting] = useState(false)
+  const [postError, setPostError] = useState('')
+  const canPost = Boolean(form.title.trim() && form.content.trim()) && !posting
+  const closeComposer = () => {
+    if (posting) return
+    setPostError('')
+    setShowAdd(false)
   }
 
   const handleAdd = async () => {
-    if (!form.title || !form.content) return
-    const result = await addAnnouncement(form)
-    if (!result?.error) { setShowAdd(false); setForm(blank) }
+    if (!canPost) return
+    setPosting(true)
+    setPostError('')
+    const retry = isAr ? 'تعذّر نشر الإعلان. راجع الاتصال وحاول مرة أخرى.' : 'Couldn’t post your announcement. Check your connection and try again.'
+    try {
+      const result = await addAnnouncement(form)
+      if (result?.error) {
+        setPostError(retry)
+        return
+      }
+      setShowAdd(false)
+      setForm(blank)
+    } catch {
+      setPostError(retry)
+    } finally {
+      setPosting(false)
+    }
   }
 
   const getAuthor = (a) => {
@@ -52,7 +75,7 @@ export default function Announcements() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-slate-500 text-sm">
           {announcements.length} {isAr ? 'إعلان' : 'announcements'}
         </p>
@@ -64,42 +87,41 @@ export default function Announcements() {
       {announcements.length === 0 ? (
         <EmptyState icon={<Megaphone size={28}/>}
           title={t('noAnnouncements')}
-          description={isAr ? 'انشر إعلاناً لإبقاء فريق التسبيح على اطلاع.' : 'Post an announcement to keep the worship team informed.'}
+          description={!canManage ? (isAr ? 'ستظهر أخبار الفريق هنا.' : 'Team updates will appear here.') : isAr ? 'انشر إعلاناً لإبقاء فريق التسبيح على اطلاع.' : 'Post an announcement to keep the worship team informed.'}
           action={canManage ? <Btn onClick={() => setShowAdd(true)} icon={<Plus size={16}/>}>{t('newAnnouncement')}</Btn> : null}/>
       ) : (
         <div className="space-y-3">
           {announcements.map(a => {
             const config = PRIORITY_CONFIG[a.priority] || PRIORITY_CONFIG.normal
             const author = getAuthor(a)
-            const canDelete = canManage || a.author_id === currentUser?.id || a.author === currentUser?.id
             return (
               <article id={`announcement-${a.id}`} tabIndex={-1} key={a.id} className="scroll-mt-4">
-              <Card className={`p-5 border-l-4 ${config.border} group`}>
+              <Card className="p-4 sm:p-5 [overflow-wrap:anywhere]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     <div className="mt-0.5 flex-shrink-0">{config.icon}</div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                        <h3 className="font-display font-semibold text-slate-800">{a.title}</h3>
+                        <h2 dir="auto" className="min-w-0 font-display font-semibold text-slate-800">{a.title}</h2>
                         <Badge color={config.color} size="xs">{config.label}</Badge>
                       </div>
                       <p className="text-sm text-slate-600 leading-relaxed mb-3" dir="auto">{a.content}</p>
-                      <div className="flex items-center gap-3 text-xs text-slate-400">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                         {author && (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex min-w-0 items-center gap-1.5">
                             <Avatar name={author.name} size="xs"/>
                             <span>{author.name}</span>
                           </div>
                         )}
-                        <span>·</span>
                         <span>{formatTime(a.created_at || a.date)}</span>
                       </div>
                     </div>
                   </div>
-                  {canDelete && (
-                    <button onClick={() => setDeleteTarget(a.id)}
-                      className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-300 hover:text-red-400 hover:bg-red-50 rounded-lg cursor-pointer transition-all flex-shrink-0">
-                      <Trash2 size={15}/>
+                  {canManage && (
+                    <button type="button" onClick={() => setDeleteTarget(a.id)}
+                      aria-label={isAr ? `حذف الإعلان «${a.title}»` : `Delete announcement “${a.title}”`}
+                      className="grid size-11 shrink-0 place-items-center rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950 dark:hover:text-red-200 transition-colors">
+                      <Trash2 aria-hidden="true" size={17}/>
                     </button>
                   )}
                 </div>
@@ -110,12 +132,12 @@ export default function Announcements() {
         </div>
       )}
 
-      <Modal open={showAdd} onClose={() => setShowAdd(false)} title={t('newAnnouncement')} size="md"
+      <Modal open={showAdd} onClose={closeComposer} title={t('newAnnouncement')} size="md"
         footer={<>
-          <Btn variant="secondary" onClick={() => setShowAdd(false)}>{t('cancel')}</Btn>
-          <Btn onClick={handleAdd} disabled={!form.title || !form.content}>{t('post')}</Btn>
+          <Btn variant="secondary" onClick={closeComposer} disabled={posting}>{t('cancel')}</Btn>
+          <Btn onClick={handleAdd} disabled={!canPost}>{posting ? (isAr ? 'جارٍ النشر…' : 'Posting…') : t('post')}</Btn>
         </>}>
-        <div className="space-y-4">
+        <fieldset className="min-w-0 space-y-4" disabled={posting} aria-busy={posting}>
           <Input label={t('title')} required maxLength={TEXT_LIMITS.announcementTitle} placeholder={isAr ? 'تغيير موعد البروفة' : 'Practice time change'} value={form.title} onChange={e => setForm(f => ({...f,title:e.target.value}))}/>
           <Textarea label={t('message')} required maxLength={TEXT_LIMITS.announcementContent} placeholder={isAr ? 'اكتب الإعلان هنا...' : 'Write your announcement...'} value={form.content} onChange={e => setForm(f => ({...f,content:e.target.value}))} rows={5}/>
           <Select label={t('priority')} value={form.priority} onChange={e => setForm(f => ({...f,priority:e.target.value}))}>
@@ -123,7 +145,8 @@ export default function Announcements() {
             <option value="normal">{isAr?'عادي':'Normal'}</option>
             <option value="high">{isAr?'عاجل':'Urgent'}</option>
           </Select>
-        </div>
+        </fieldset>
+        {postError && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{postError}</p>}
       </Modal>
 
       <ConfirmDialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)}

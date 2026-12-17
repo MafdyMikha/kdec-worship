@@ -141,7 +141,7 @@ export function Modal({ open, onClose, title, children, size = 'md', footer }) {
         </div>
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-100 flex-shrink-0">
           <h2 id={titleId} className="text-base sm:text-lg font-display font-semibold text-slate-800">{title}</h2>
-          <button onClick={onClose} aria-label={t('close')} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer">
+          <button onClick={onClose} aria-label={t('close')} className="grid size-11 shrink-0 place-items-center hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-600 cursor-pointer">
             <X size={18} />
           </button>
         </div>
@@ -254,13 +254,13 @@ export function StatusDot({ status }) {
 
 // Notification toast
 export function Notifications({ items }) {
-  const icons = { success: <CheckCircle size={16} className="text-emerald-500" />, error: <AlertCircle size={16} className="text-red-500" />, info: <Info size={16} className="text-blue-500" />, warning: <AlertTriangle size={16} className="text-amber-500" /> }
+  const icons = { success: <CheckCircle size={18} aria-hidden="true" className="k-success-check shrink-0 text-emerald-700 dark:text-emerald-300" />, error: <AlertCircle size={16} className="text-red-500" />, info: <Info size={16} className="text-blue-500" />, warning: <AlertTriangle size={16} className="text-amber-500" /> }
   return (
     <div className="fixed top-4 end-4 max-w-[calc(100vw-2rem)] z-[100] flex flex-col gap-2 pointer-events-none" aria-live="polite" aria-atomic="true">
       {items.map(n => (
-        <div key={n.id} className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-xl px-4 py-3 shadow-modal border border-slate-100 dark:border-slate-700 animate-slide-up min-w-64">
+        <div key={n.id} className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-xl px-4 py-3 shadow-modal border border-slate-100 dark:border-slate-700 k-notice min-w-0">
           {icons[n.type] || icons.success}
-          <span className="text-sm font-medium text-slate-700">{n.msg}</span>
+          <span className="min-w-0 text-sm font-medium text-slate-700 [overflow-wrap:anywhere]">{n.msg}</span>
         </div>
       ))}
     </div>
@@ -268,7 +268,7 @@ export function Notifications({ items }) {
 }
 
 // Tabs
-export function Tabs({ tabs, active, onChange }) {
+export function Tabs({ tabs, active, onChange, group, label }) {
   const { isAr } = useLang()
   const onKeyDown = event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -286,15 +286,24 @@ export function Tabs({ tabs, active, onChange }) {
   }
   return (
     <div className="worship-tabs max-w-full overflow-x-auto">
-      <div className="flex w-max min-w-full sm:min-w-0" role="tablist" onKeyDown={onKeyDown}>
+      <div className="flex w-max min-w-full sm:min-w-0" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {tabs.map(tab => (
-          <button key={tab.value} type="button" role="tab" aria-selected={active === tab.value} tabIndex={active === tab.value ? 0 : -1} onClick={() => onChange(tab.value)}
+          <button key={tab.value} type="button" role="tab" id={`${group}-tab-${tab.value}`} aria-controls={`${group}-panel`} aria-selected={active === tab.value} tabIndex={active === tab.value ? 0 : -1} onClick={() => onChange(tab.value)}
             className="flex-shrink-0 py-2 text-sm cursor-pointer">
             {tab.label}
             {tab.count !== undefined && <span className="ms-1.5 px-1.5 py-0.5 text-xs">{tab.count}</span>}
           </button>
         ))}
       </div>
+    </div>
+  )
+}
+
+export function TabPanel({ group, active, children, className = 'space-y-5' }) {
+  return (
+    <div role="tabpanel" id={`${group}-panel`} aria-labelledby={`${group}-tab-${active}`}
+      tabIndex={0} className={className}>
+      {children}
     </div>
   )
 }

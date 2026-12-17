@@ -1443,19 +1443,19 @@ export function AppProvider({ children }) {
     if(isBlankText(title)||isBlankText(content)){const message='Announcement title and message are required.';toast(message,'error');return {error:message}}
     data={...data,title,content}
     const ann = { ...data, id:'a'+Date.now(), author_id:currentUser.id, authorName:currentUser.name||currentUser.email, created_at:new Date().toISOString() }
-    if (isDemoMode) { setAnnouncements(prev => [ann,...prev]); toast('Posted'); return }
+    if (isDemoMode) { setAnnouncements(prev => [ann,...prev]); toast(document.documentElement.lang === 'ar' ? 'تم نشر الإعلان للفريق' : 'Announcement posted for the team'); return }
     const { data:a, error } = await supabase.from('announcements').insert({ title:data.title, content:data.content, priority:data.priority||'normal', author_id:currentUser.id }).select('*, author:profiles(name)').single()
     if (error) { toast(error.message,'error'); return { error:error.message } }
-    setAnnouncements(prev => [{...a, author:a.author_id, authorName:a.author?.name},...prev]); toast('Posted')
+    setAnnouncements(prev => [{...a, author:a.author_id, authorName:a.author?.name},...prev]); toast(document.documentElement.lang === 'ar' ? 'تم نشر الإعلان للفريق' : 'Announcement posted for the team')
     return { success:true }
   }
 
   const deleteAnnouncement = async (id) => {
     if(!hasPermission(currentUser,'announcements.manage'))return {error:'You do not have permission to manage announcements.'}
-    if (isDemoMode) { setAnnouncements(prev => prev.filter(a => a.id!==id)); toast('Deleted','error'); return }
+    if (isDemoMode) { setAnnouncements(prev => prev.filter(a => a.id!==id)); toast(document.documentElement.lang === 'ar' ? 'تم حذف الإعلان' : 'Announcement deleted'); return }
     const { error } = await supabase.from('announcements').delete().eq('id',id).select('id').single()
     if (error) { toast(error.message,'error'); return { error:error.message } }
-    setAnnouncements(prev => prev.filter(a => a.id!==id)); toast('Deleted','error')
+    setAnnouncements(prev => prev.filter(a => a.id!==id)); toast(document.documentElement.lang === 'ar' ? 'تم حذف الإعلان' : 'Announcement deleted')
     return { success:true }
   }
 

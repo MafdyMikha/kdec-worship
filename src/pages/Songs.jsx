@@ -7,7 +7,7 @@ import { useLang } from '../lib/i18n.jsx'
 import { hasPermission } from '../lib/permissions.js'
 import { MAJOR_KEYS, MINOR_KEYS, MUSICAL_KEYS } from '../lib/musicKeys.js'
 import { songToForm } from '../lib/songLibrary.js'
-import { Card, Btn, Badge, SearchInput, Modal, Input, Select, Textarea, Tabs, EmptyState, ConfirmDialog } from '../components/ui'
+import { Card, Btn, Badge, SearchInput, Modal, Input, Select, Textarea, TabPanel, Tabs, EmptyState, ConfirmDialog } from '../components/ui'
 import BulkSongManager from '../components/songs/BulkSongManager.jsx'
 
 const SEQ_AR = ['مقدمة','مقطع ١','مقطع ٢','مقطع ٣','لازمة','جسر','قبل اللازمة','ختام']
@@ -181,12 +181,13 @@ export default function Songs() {
         </div>
       </Card>
       <Modal open={showTags} onClose={()=>setShowTags(false)} title={isAr?'تصنيفات الترانيم':'Song tags'}><SongTags/></Modal>
-      <Tabs tabs={[
+      <Tabs group="songs" label={isAr ? 'لغة الترنيمة' : 'Song language'} tabs={[
         { label:t('all'),     value:'all', count:activeSongs.length },
         { label:t('arabic'),  value:'ar',  count:activeSongs.filter(s=>['ar','both'].includes(s.language)).length },
         { label:t('english'), value:'en',  count:activeSongs.filter(s=>['en','both'].includes(s.language)).length },
       ]} active={tab} onChange={setTab}/>
 
+      <TabPanel group="songs" active={tab}>
       {filtered.length===0 ? (
         <EmptyState icon={<Music2 size={28}/>}
           title={isAr?'لا توجد ترانيم':'No songs found'}
@@ -253,6 +254,7 @@ export default function Songs() {
           ))}
         </div>
       )}
+      </TabPanel>
 
       <Modal open={canManage&&showAdd} onClose={()=>{if(!saving){setShowAdd(false);setEditing(null)}}}
         title={editing?(isAr?'تعديل الترنيمة':'Edit Song'):(isAr?'إضافة ترنيمة جديدة':'Add New Song')} size="full"

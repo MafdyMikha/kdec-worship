@@ -6,7 +6,7 @@ import { ar as arLocale } from 'date-fns/locale'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { hasPermission } from '../lib/permissions.js'
-import { Card, Btn, Badge, Modal, StatCard, Tabs, Input, Select } from '../components/ui'
+import { Card, Btn, Badge, Modal, StatCard, TabPanel, Tabs, Input, Select } from '../components/ui'
 import AttendanceSettingsEditor from '../components/attendance/AttendanceSettingsEditor.jsx'
 import AttendanceQRModal from '../components/attendance/AttendanceQRModal.jsx'
 import ToleranceEditor from '../components/attendance/ToleranceEditor.jsx'
@@ -222,13 +222,14 @@ export default function Attendance() {
   return (
     <div className="max-w-5xl space-y-5 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <Tabs tabs={isAdmin&&!routeToken ? ADMIN_TABS : MEMBER_TABS} active={tab} onChange={setTab}/>
+        <Tabs group="attendance" label={isAr ? 'الحضور' : 'Attendance'} tabs={isAdmin&&!routeToken ? ADMIN_TABS : MEMBER_TABS} active={tab} onChange={setTab}/>
         <div className="flex flex-wrap items-center gap-2">
           {hasPermission(currentUser,'settings.manage')&&!routeToken && <AttendanceSettingsEditor settings={organizationSettings} onSave={updateOrganizationSettings}/>}
           {isAdmin&&!routeToken && <Btn onClick={() => setShowCreate(true)} icon={<Plus size={16}/>}>{t('newSession')}</Btn>}
         </div>
       </div>
 
+      <TabPanel group="attendance" active={tab}>
       {/* Sessions tab */}
       {isAdmin&&!attendanceReady&&!isDemoMode&&<p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-800">{isAr?'طبّق ترقية قاعدة بيانات الحضور قبل استخدام الخيارات الجديدة.':'Apply the attendance database migration before using the new options.'}</p>}
       {tab==='sessions' && isAdmin && !routeToken && (
@@ -477,6 +478,7 @@ export default function Attendance() {
           )}
         </div>
       )}
+      </TabPanel>
 
       <Modal open={!!viewSession} onClose={()=>setViewSession(null)}
         title={viewSession?.name || viewSession?.service?.title || (isAr?'تفاصيل الفعالية':'Event details')} size="xl">

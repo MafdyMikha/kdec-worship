@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Save, Eye, EyeOff, Check, Calendar, Shield, Lock, Clock, Plus, X } from 'lucide-react'
 import { useStore } from '../store/useStore.jsx'
 import { useLang } from '../lib/i18n.jsx'
-import { Card, Btn, Badge, Tabs } from '../components/ui'
+import { Card, Btn, Badge, TabPanel, Tabs } from '../components/ui'
 import { IdentityBadge, MemberAvatar, MusicalIcon } from '../components/identity/index.jsx'
 import { identityForPerson, identityLabel, roleDisplayName } from '../lib/musicalIdentity.js'
 import { ACCESS_LEVEL_LABELS, isAdminUser } from '../lib/permissions.js'
@@ -180,8 +180,9 @@ export default function Profile() {
         </dl>
       </section>
 
-      <Tabs tabs={PROFILE_TABS} active={tab} onChange={setTab}/>
+      <Tabs group="profile" label={isAr ? 'الملف الشخصي' : 'Profile'} tabs={PROFILE_TABS} active={tab} onChange={setTab}/>
 
+      <TabPanel group="profile" active={tab}>
       {saveError && (
         <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {saveError}
@@ -374,6 +375,7 @@ export default function Profile() {
           })}
         </div>
       )}
+      </TabPanel>
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { useLang } from '../lib/i18n.jsx'
 import { hasPermission } from '../lib/permissions.js'
 import { canEvaluate, RATING_AUDIENCES, ratingScore } from '../lib/ministry.js'
 import { MinistryStatus, RatingFields } from '../components/MinistryMemberPanel.jsx'
-import { Btn, Card, Input, Select, Textarea, Tabs } from '../components/ui'
+import { Btn, Card, Input, Select, Textarea, TabPanel, Tabs } from '../components/ui'
 
 const blank={name:'',nameAr:'',audience:'musician',minimum:1,maximum:5,weight:1,displayOrder:0,active:true}
 function CriteriaSettings() {
@@ -52,8 +52,10 @@ export default function Evaluations() {
   const selected=participants.includes(personId)?personId:participants[0]||''
   const submitted=ministry.evaluations.filter(row=>row.serviceId===serviceId&&row.evaluatorId===currentUser.id&&row.audience===audience&&row.state==='submitted').length
   const allPeople=[...ministry.people,...ministry.guests]
-  return <section className="max-w-3xl space-y-5"><h1 className="text-2xl font-display font-bold">{isAr?'التقييمات':'Evaluations'}</h1><MinistryStatus/><Tabs tabs={[{value:'evaluate',label:isAr?'تقييم الخدمة':'Service feedback'},...(hasPermission(currentUser,'ratings.configure')?[{value:'criteria',label:isAr?'إعدادات التقييم':'Rating settings'}]:[])]} active={tab} onChange={setTab}/>
+  return <section className="max-w-3xl space-y-5"><h1 className="text-2xl font-display font-bold">{isAr?'التقييمات':'Evaluations'}</h1><MinistryStatus/><Tabs group="evaluations" label={isAr ? 'التقييمات' : 'Evaluations'} tabs={[{value:'evaluate',label:isAr?'تقييم الخدمة':'Service feedback'},...(hasPermission(currentUser,'ratings.configure')?[{value:'criteria',label:isAr?'إعدادات التقييم':'Rating settings'}]:[])]} active={tab} onChange={setTab}/>
+    <TabPanel group="evaluations" active={tab}>
     {tab==='criteria'?<CriteriaSettings/>:<><Card className="p-4 space-y-4"><details open={!service}><summary className="cursor-pointer text-sm font-semibold">{service?`${service.title} · ${RATING_AUDIENCES[audience][isAr?'ar':'en']}`:(isAr?'اختيار الخدمة وفئة التقييم':'Choose service & rating audience')}</summary><div className="mt-3 space-y-3"><Input label={isAr?'بحث في الخدمات':'Search services'} value={search} onChange={e=>setSearch(e.target.value)}/><Select label={isAr?'الخدمة المكتملة':'Completed service'} value={serviceId} onChange={e=>{setServiceId(e.target.value);setPersonId('')}}><option value="">{isAr?'اختر خدمة':'Choose a service'}</option>{services.filter(row=>row.id===serviceId||row.title.toLowerCase().includes(search.toLowerCase())).map(row=><option key={row.id} value={row.id}>{row.date} · {row.title}</option>)}</Select><Select label={isAr?'فئة التقييم':'Rating audience'} value={audience} onChange={e=>setAudience(e.target.value)}>{Object.entries(RATING_AUDIENCES).map(([key,label])=><option key={key} value={key}>{label[isAr?'ar':'en']}</option>)}</Select></div></details>{service&&<><Select label={isAr?'العضو':'Member'} value={selected} onChange={e=>setPersonId(e.target.value)}>{participants.map(id=><option key={id} value={id}>{allPeople.find(row=>row.id===id)?.name||id}</option>)}</Select><p className="text-sm text-slate-500" aria-live="polite">{submitted}/{participants.length} {isAr?'تقييمات مرسلة لهذه الفئة':'submitted for this audience'}</p></>}</Card>
     {service&&selected?<EvaluationForm key={`${service.id}:${selected}:${audience}`} service={service} personId={selected} audience={audience} onNext={()=>setPersonId(participants[(participants.indexOf(selected)+1)%participants.length])}/>:<p className="text-sm text-slate-500">{isAr?'اختر خدمة مكتملة بها أعضاء لتبدأ.':'Choose a completed service with participants to start.'}</p>}</>}
+    </TabPanel>
   </section>
 }

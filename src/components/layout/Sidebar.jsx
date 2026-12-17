@@ -116,7 +116,7 @@ export default function Sidebar({ compactByDefault = false }) {
         {nav.map(item => (
           <NavLink key={item.to} to={item.to} end={item.to === homePath}
             title={collapsed ? t(item.key) : undefined}
-            aria-label={(item.key==='evaluations'?(isAr?'التقييمات':'Evaluations'):t(item.key))}
+            aria-label={collapsed ? (item.key === 'evaluations' ? (isAr ? 'التقييمات' : 'Evaluations') : t(item.key)) : undefined}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer ${
                 isActive ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
@@ -148,8 +148,9 @@ export default function Sidebar({ compactByDefault = false }) {
 
       {/* Settings */}
       <div className="px-2 py-3 border-t border-slate-800">
-        <NavLink to="/profile" aria-label={t('profile')} className="worship-sidebar-profile flex items-center gap-3 px-3 py-3 rounded-lg">
+        <NavLink to="/profile" className="worship-sidebar-profile flex items-center gap-3 px-3 py-3 rounded-lg">
           <span className="worship-initials">{initialsOf(currentUser?.name, 'K')}</span>
+          {collapsed && <span className="sr-only">{t('profile')}</span>}
           {!collapsed && <span className="min-w-0"><span className="block text-sm font-medium truncate" dir="auto">{currentUser?.name}</span><span className="text-xs text-slate-500">{t('profile')}</span></span>}
         </NavLink>
         <NavLink to="/settings"

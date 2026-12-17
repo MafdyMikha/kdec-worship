@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Download, FileMusic, FileSpreadsheet, History, Upload } from 'lucide-react'
 import { readSheet } from 'read-excel-file/browser'
-import { Badge, Btn, Input, Modal, Select, Tabs, Textarea } from '../ui'
+import { Badge, Btn, Input, Modal, Select, TabPanel, Tabs, Textarea } from '../ui'
 import {
   buildSongImportPreview,
   buildSongTemplateCsv,
@@ -98,9 +98,10 @@ function ImportSongsPane({ songs, isAr, onImport }) {
 
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <Tabs tabs={[{value:'file',label:isAr?'ملف CSV / Excel':'CSV / Excel file'},{value:'paste',label:isAr?'لصق ترانيم':'Paste songs'}]} active={mode} onChange={setMode}/>
+      <Tabs group="import" label={isAr ? 'طريقة الاستيراد' : 'Import method'} tabs={[{value:'file',label:isAr?'ملف CSV / Excel':'CSV / Excel file'},{value:'paste',label:isAr?'لصق ترانيم':'Paste songs'}]} active={mode} onChange={setMode}/>
       <Btn variant="outline" size="sm" icon={<Download size={15}/>} onClick={()=>downloadText('kdec-song-import-template.csv',buildSongTemplateCsv())}>{isAr?'تحميل النموذج':'Download template'}</Btn>
     </div>
+    <TabPanel group="import" active={mode} className="space-y-4">
     {mode==='file'?<label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-5 text-center hover:border-indigo-400">
       <FileSpreadsheet className="mb-2 text-indigo-500"/>
       <span className="font-semibold text-slate-700">{isAr?'اختر ملف XLSX أو CSV UTF-8':'Choose an XLSX or UTF-8 CSV file'}</span>
@@ -137,6 +138,7 @@ function ImportSongsPane({ songs, isAr, onImport }) {
         <Btn onClick={importNow} disabled={pending||!rows.length} icon={<Upload size={16}/>}>{pending?'…':(isAr?'بدء الاستيراد':'Import songs')}</Btn>
       </div>
     </>}
+    </TabPanel>
   </div>
 }
 
@@ -197,7 +199,9 @@ export default function BulkSongManager({ open,onClose,songs,history,isAr,onImpo
   const [tab,setTab]=useState('songs')
   return <Modal open={open} onClose={onClose} title={isAr?'إدارة مكتبة الترانيم':'Manage song library'} size="full">
     <div className="mb-4 flex items-start gap-3 rounded-xl bg-indigo-50 p-3 text-sm text-indigo-800"><AlertTriangle className="mt-0.5 shrink-0" size={17}/><span>{isAr?'راجع المطابقات قبل الحفظ. لا يتم تغيير النص العربي الأصلي أو حذف أي ترنيمة موجودة.':'Review matches before saving. Original Arabic text is preserved and existing songs are never deleted.'}</span></div>
-    <Tabs tabs={[{value:'songs',label:isAr?'استيراد الترانيم':'Import songs'},{value:'charts',label:isAr?'رفع Pro Chords':'Upload Pro Chords'},{value:'history',label:isAr?'سجل الاستيراد':'Import history'}]} active={tab} onChange={setTab}/>
+    <Tabs group="library" label={isAr ? 'مكتبة الترانيم' : 'Song library'} tabs={[{value:'songs',label:isAr?'استيراد الترانيم':'Import songs'},{value:'charts',label:isAr?'رفع Pro Chords':'Upload Pro Chords'},{value:'history',label:isAr?'سجل الاستيراد':'Import history'}]} active={tab} onChange={setTab}/>
+    <TabPanel group="library" active={tab}>
     <div className="mt-4">{tab==='songs'?<ImportSongsPane songs={songs} isAr={isAr} onImport={onImport}/>:tab==='charts'?<ChartUploadPane songs={songs} isAr={isAr} onUpload={onUpload}/>:<HistoryPane history={history} isAr={isAr}/>}</div>
+    </TabPanel>
   </Modal>
 }
